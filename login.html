@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>VelloMart - Full Flow Frontend</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+        :root {
+            --bg: #050816;
+            --bg-soft: #0f172a;
+            --primary: #22c55e;
+            --primary-soft: rgba(34, 197, 94, 0.15);
+            --accent: #38bdf8;
+            --text: #f9fafb;      /* brighter text */
+            --muted: #cbd5e1;     /* brighter muted text */
+            --danger: #f97373;
+            --radius-xl: 18px;
+            --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.65);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1f2937 0, #020617 45%, #000 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .app-shell {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header.app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            backdrop-filter: blur(18px);
+            background: linear-gradient(to right, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.92));
+            border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-text-main {
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .brand-tagline {
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        .header-right {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .role-pill {
+            font-size: 0.75rem;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(15, 23, 42, 0.88);
+            display: inline-flex;
+            gap: 0.35rem;
+            align-items: center;
+        }
+
+        .role-pill span.dot {
+            width: 0.45rem;
+            height: 0.45rem;
+            border-radius: 999px;
+            background: var(--primary);
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+        }
+
+        .role-pill small {
+            color: var(--muted);
+            font-size: 0.7rem;
+        }
+
+        .btn {
+            border-radius: 999px;
+            padding: 0.45rem 1rem;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: var(--text);
+            transition: all 0.18s ease-out;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #4ade80);
+            color: #022c22;
+            border: none;
+            box-shadow: 0 12px 30px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px) scale(1.01);
+            box-shadow: 0 16px 40px rgba(34, 197, 94, 0.55);
+        }
+
+        .btn-ghost {
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.55rem;
+            font-size: 0.7rem;
+            border-radius: 999px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border-color: rgba(148, 163, 184, 0.45);
+            color: var(--muted);
+        }
+
+        .btn-danger {
+            background: rgba(248, 113, 113, 0.12);
+            border-color: rgba(248, 113, 113, 0.65);
+            color: #fecaca;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.25rem;
+        }
+
+        /* ----------- LANDING PAGE ----------- */
+
+        #landingPage {
+            min-height: calc(100vh - 64px);
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+            align-items: center;
+            gap: 2.5rem;
+        }
+
+        @media (max-width: 900px) {
+            #landingPage {
+                grid-template-columns: minmax(0, 1fr);
+                padding-top: 1.25rem;
+            }
+        }
+
+        .hero-title {
+            font-size: clamp(2.2rem, 4vw, 2.9rem);
+            line-height: 1.1;
+            margin-bottom: 0.8rem;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #ffffff, #a5b4fc, #22c55e);
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-sub {
+            color: var(--muted);
+            font-size: 0.9rem;
+            max-width: 28rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .hero-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            color: var(--muted);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.4rem;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 1.4rem;
+            font-size: 0.75rem;
+            color: var(--muted);
+            flex-wrap: wrap;
+        }
+
+        .hero-meta-block strong {
+            display: block;
+            font-size: 1rem;
+            color: #e5e7eb;
+        }
+
+        /* 3D LOGO CUBE */
+
+        .logo-scene {
+            position: relative;
+            width: min(260px, 70vw);
+            height: min(260px, 70vw);
+            margin: 0 auto;
+            perspective: 950px;
+        }
+
+        .logo-orbit {
+            position: absolute;
+            inset: -40px;
+            border-radius: 999px;
+            border: 1px dashed rgba(56, 189, 248, 0.3);
+            filter: blur(0.2px);
+            animation: orbit-spin 16s linear infinite;
+        }
+
+        .logo-orbit::before,
+        .logo-orbit::after {
+            content: "";
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: radial-gradient(circle, #22c55e, transparent);
+        }
+
+        .logo-orbit::before {
+            top: -6px;
+            left: 20%;
+        }
+
+        .logo-orbit::after {
+            bottom: -6px;
+            right: 18%;
+        }
+
+        .logo-cube {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            transform-style: preserve-3d;
+            animation: cube-rotate 9s ease-in-out infinite alternate;
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 26px;
+            background: linear-gradient(145deg, #020617, #0f172a);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        .cube-face span.accent {
+            font-size: 0.8rem;
+            display: block;
+            letter-spacing: 0.12em;
+            margin-top: 0.35rem;
+            color: var(--accent);
+        }
+
+        .face-front {
+            transform: translateZ(55px);
+            background: radial-gradient(circle at 10% 0, rgba(56, 189, 248, 0.2), transparent 60%), linear-gradient(145deg, #020617, #0f172a);
+        }
+
+        .face-back {
+            transform: rotateY(180deg) translateZ(55px);
+            opacity: 0.7;
+        }
+
+        .face-right {
+            transform: rotateY(90deg) translateZ(55px);
+        }
+
+        .face-left {
+            transform: rotateY(-90deg) translateZ(55px);
+        }
+
+        .face-top {
+            transform: rotateX(90deg) translateZ(55px);
+        }
+
+        .face-bottom {
+            transform: rotateX(-90deg) translateZ(55px);
+        }
+
+        .logo-glow {
+            position: absolute;
+            inset: auto 12%;
+            bottom: -56px;
+            height: 50px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 50% 0, rgba(34, 197, 94, 0.7), transparent 66%);
+            filter: blur(16px);
+            opacity: 0.85;
+        }
+
+        @keyframes cube-rotate {
+            0% {
+                transform: rotateX(-16deg) rotateY(-24deg);
+            }
+            40% {
+                transform: rotateX(10deg) rotateY(40deg);
+            }
+            70% {
+                transform: rotateX(22deg) rotateY(-130deg);
+            }
+            100% {
+                transform: rotateX(-10deg) rotateY(220deg);
+            }
+        }
+
+        @keyframes orbit-spin {
+            from {
+                transform: rotateZ(0deg);
+            }
+            to {
+                transform: rotateZ(360deg);
+            }
+        }
+
+        /* ----------- AUTH VIEW ----------- */
+
+        #authPage {
+            min-height: calc(100vh - 64px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: radial-gradient(circle at top, rgba(56, 189, 248, 0.2), transparent 52%);
+            padding: 1px;
+            border-radius: 28px;
+        }
+
+        .auth-inner {
+            background: rgba(15, 23, 42, 0.98);
+            border-radius: 27px;
+            padding: 1.75rem 1.6rem;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .auth-header {
+            margin-bottom: 1.2rem;
+        }
+
+        .auth-title {
+            font-size: 1.4rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .auth-subtitle {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .pill-tabs {
+            display: inline-flex;
+            padding: 0.2rem;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            margin-bottom: 1.2rem;
+        }
+
+        .pill-tabs button {
+            flex: 1;
+            font-size: 0.8rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted);
+        }
+
+        .pill-tabs button.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 0.7rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            margin-bottom: 0.25rem;
+            color: var(--muted);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.55rem 0.65rem;
+            border-radius: 0.75rem;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: var(--text);
+            font-size: 0.82rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.55);
+        }
+
+        .auth-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.8rem;
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        /* ----------- DASHBOARD LAYOUT ----------- */
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 1.25rem;
+            margin-top: 0.5rem;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .sidebar {
+            background: rgba(15, 23, 42, 0.98);
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            padding: 1.1rem;
+            box-shadow: var(--shadow-soft);
+            position: sticky;
+            top: 76px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: static;
+            }
+        }
+
+        .sidebar-title {
+            font-size: 0.9rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .sidebar-nav button {
+            text-align: left;
+            font-size: 0.82rem;
+            padding: 0.4rem 0.7rem;
+            border-radius: 0.7rem;
+            background: transparent;
+            color: var(--muted);
+        }
+
+        .sidebar-nav button.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .sidebar-note {
+            font-size: 0.72rem;
+            color: var(--muted);
+            border-top: 1px dashed rgba(148, 163, 184, 0.3);
+            padding-top: 0.45rem;
+            margin-top: 0.4rem;
+        }
+
+        .content-card {
+            background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.12), transparent 55%);
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            padding: 1.1rem;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .content-header h2 {
+            font-size: 1.1rem;
+        }
+
+        .content-tagline {
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+
+        .mini-pill {
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            color: var(--muted);
+        }
+
+        .pill-tabs-inline {
+            display: inline-flex;
+            padding: 0.18rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(15, 23, 42, 0.85);
+            margin-bottom: 0.75rem;
+        }
+
+        .pill-tabs-inline button {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.9rem;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted);
+        }
+
+        .pill-tabs-inline button.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* ----------- BUYER INTERFACE ----------- */
+
+        .buyer-top {
+            color: red;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .search-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 999px;
+            padding: 0.3rem 0.75rem;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            padding: 0.15rem 0.35rem;
+            font-size: 0.8rem;
+        }
+
+        .search-box input:focus {
+            box-shadow: none;
+            outline: none;
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 0.4rem;
+            overflow-x: auto;
+            padding-bottom: 0.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .chip {
+            flex-shrink: 0;
+            font-size: 0.75rem;
+            padding: 0.28rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: rgba(15, 23, 42, 0.85);
+            cursor: pointer;
+        }
+
+        .chip.active {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .product-card {
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: 1rem;
+            padding: 0.6rem;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            font-size: 0.8rem;
+        }
+
+        .product-img {
+            height: 90px;
+            border-radius: 0.9rem;
+            background: radial-gradient(circle at top, rgba(34, 197, 94, 0.33), rgba(15, 23, 42, 1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: rgba(15, 23, 42, 0.15);
+            margin-bottom: 0.2rem;
+        }
+
+        .product-title {
+            font-size: 0.86rem;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .price {
+            font-weight: 600;
+        }
+
+        .qty {
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        .cart-summary {
+            margin-top: 0.8rem;
+            border-top: 1px dashed rgba(148, 163, 184, 0.4);
+            padding-top: 0.5rem;
+            font-size: 0.78rem;
+        }
+
+        .cart-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 0.5rem;
+        }
+
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .order-card {
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: 1rem;
+            padding: 0.7rem;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            font-size: 0.78rem;
+        }
+
+        .order-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.35rem;
+            gap: 0.4rem;
+        }
+
+        .status-pill {
+            font-size: 0.7rem;
+            padding: 0.18rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+        }
+
+        .status-pending {
+            border-color: #facc15;
+            color: #facc15;
+        }
+
+        .status-accepted {
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+
+        .status-picked {
+            border-color: #22c55e;
+            color: #22c55e;
+        }
+
+        .status-delivered {
+            border-color: #4ade80;
+            color: #4ade80;
+        }
+
+        .status-cancelled {
+            border-color: #fecaca;
+            color: #fecaca;
+        }
+
+        .status-rejected {
+            border-color: #f97373;
+            color: #fecaca;
+        }
+
+        .order-meta-line {
+            font-size: 0.74rem;
+            color: var(--muted);
+        }
+
+        .order-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.3rem;
+        }
+
+        /* --- NEW: Quantity stepper --- */
+        .qty-stepper {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: rgba(15, 23, 42, 0.98);
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            padding: 0.12rem 0.4rem;
+        }
+
+        .stepper-btn {
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--text);
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .stepper-qty {
+            min-width: 14px;
+            text-align: center;
+            font-size: 0.75rem;
+        }
+
+        .stepper-add-btn {
+            width: 32px;
+            height: 28px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            padding: 0;
+        }
+
+        /* ----------- COMMON TABLES ----------- */
+
+        .two-column {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+            gap: 0.8rem;
+        }
+
+        @media (max-width: 900px) {
+            .two-column {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+        }
+
+        th, td {
+            padding: 0.3rem 0.4rem;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .small-inputs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.45rem;
+        }
+
+        @media (max-width: 600px) {
+            .small-inputs {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .form-note {
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-top: 0.3rem;
+        }
+
+        /* ----------- DELIVERY PARTNER ----------- */
+
+        .income-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 0.6rem;
+        }
+
+        @media (max-width: 700px) {
+            .income-summary {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .income-card {
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: 0.9rem;
+            padding: 0.5rem 0.6rem;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            font-size: 0.77rem;
+        }
+
+        .income-card strong {
+            font-size: 1rem;
+        }
+
+        /* ----------- ADMIN PANEL ----------- */
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 0.8rem;
+        }
+
+        @media (max-width: 900px) {
+            .stats-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .stats-row {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: 1rem;
+            padding: 0.6rem 0.7rem;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            font-size: 0.78rem;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-bottom: 0.1rem;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .stat-trend {
+            font-size: 0.7rem;
+        }
+
+        .admin-table-wrapper {
+            max-height: 260px;
+            overflow: auto;
+            border-radius: 0.9rem;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem 0.75rem 1.3rem;
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div style="width:28px;height:28px;border-radius:9px;border:1px solid rgba(148,163,184,0.6);display:flex;align-items:center;justify-content:center;font-size:0.75rem;background:radial-gradient(circle at 0 0,#22c55e,transparent 55%),#020617;">
+                    VM
+                </div>
+                <div>
+                    <div class="brand-text-main">VelloMart</div>
+                    <div class="brand-tagline">Unified Buyer · Seller · Partner · Admin</div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="role-pill">
+                    <span class="dot"></span>
+                    <div style="display:flex;flex-direction:column;">
+                        <span id="currentRoleLabel">Guest</span>
+                        <small id="currentUserLabel"></small>
+                    </div>
+                </div>
+                <button class="btn btn-ghost" id="goHomeBtn">Home</button>
+                <button class="btn btn-primary" id="openAuthBtn">Login / Signup</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- LANDING PAGE -->
+        <section id="landingPage" class="page">
+            <div>
+                <h1 class="hero-title hero-gradient">Ultra-fast commerce for every role.</h1>
+                <p class="hero-sub">
+                    A single frontend playground where Buyers shop, Sellers earn, Delivery Partners deliver,
+                    and Admins manage everything. Fully functional order flow — but 100% in the browser.
+                </p>
+
+                <div class="hero-tags">
+                    <span class="tag">Buyer storefront</span>
+                    <span class="tag">Seller income dashboard</span>
+                    <span class="tag">Delivery partner console</span>
+                    <span class="tag">Admin control center</span>
+                </div>
+
+                <div class="hero-buttons">
+                    <button class="btn btn-primary" id="getStartedBtn">Get started</button>
+                    <button class="btn btn-ghost" id="continueAsGuestBtn">Explore as Buyer (guest)</button>
+                </div>
+
+                <div class="hero-meta">
+                    <div class="hero-meta-block">
+                        <strong>4-in-1</strong>
+                        <span>Buyer · Seller · Partner · Admin</span>
+                    </div>
+                    <div class="hero-meta-block">
+                        <strong>Real flow</strong>
+                        <span>Orders, income, history</span>
+                    </div>
+                    <div class="hero-meta-block">
+                        <strong>Frontend only</strong>
+                        <span>HTML + CSS + JS</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="logo-scene">
+                    <div class="logo-orbit"></div>
+                    <div class="logo-cube">
+                        <div class="cube-face face-front">
+                            <div>
+                                VM
+                                <span class="accent">VelloMart</span>
+                            </div>
+                        </div>
+                        <div class="cube-face face-back">
+                            <div>
+                                BUY
+                                <span class="accent">Buyer</span>
+                            </div>
+                        </div>
+                        <div class="cube-face face-right">
+                            <div>
+                                SELL
+                                <span class="accent">Seller</span>
+                            </div>
+                        </div>
+                        <div class="cube-face face-left">
+                            <div>
+                                MOVE
+                                <span class="accent">Delivery</span>
+                            </div>
+                        </div>
+                        <div class="cube-face face-top">
+                            <div>
+                                ADMIN
+                                <span class="accent">Control</span>
+                            </div>
+                        </div>
+                        <div class="cube-face face-bottom">
+                            <div>
+                                4 ROLES
+                                <span class="accent">One UI</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="logo-glow"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AUTH PAGE -->
+        <section id="authPage" class="page hidden">
+            <div class="auth-card">
+                <div class="auth-inner">
+                    <div class="auth-header">
+                        <div class="auth-title">Welcome to VelloMart</div>
+                        <div class="auth-subtitle">Choose your role and sign in to the demo flow.</div>
+                    </div>
+
+                    <div class="pill-tabs" id="authModeTabs">
+                        <button id="loginToggle" class="active">Login</button>
+                        <button id="signupToggle">Sign up</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="roleSelect">Role</label>
+                        <select id="roleSelect">
+                            <option value="buyer">Buyer</option>
+                            <option value="seller">Seller</option>
+                            <option value="delivery">Delivery Partner</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emailInput">Email</label>
+                        <input id="emailInput" type="email" placeholder="you@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passwordInput">Password</label>
+                        <input id="passwordInput" type="password" placeholder="••••••••">
+                    </div>
+
+                    <div id="signupExtra" class="hidden">
+                        <div class="form-group">
+                            <label for="nameInput">Display name (store / partner / person)</label>
+                            <input id="nameInput" type="text" placeholder="Saurabh Store / Rider A">
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" style="width:100%;margin-top:0.7rem" id="authSubmitBtn">
+                        Continue
+                    </button>
+
+                    <div class="auth-footer">
+                        <span id="authHint">New here? Switch to Sign up.</span>
+                        <button class="btn-ghost" style="font-size:0.72rem;padding:0.2rem 0.7rem" id="skipAuthBtn">
+                            Skip & explore
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BUYER INTERFACE -->
+        <section id="buyerPage" class="page hidden">
+            <div class="dashboard-layout">
+                <aside class="sidebar">
+                    <h3 class="sidebar-title">Buyer navigation</h3>
+                    <div class="sidebar-nav">
+                        <button id="buyerNavShop" class="active">Shop</button>
+                        <button id="buyerNavOrders">My orders</button>
+                        <button id="buyerNavHistory">Order history</button>
+                    </div>
+                    <div class="sidebar-note" id="buyerNote">
+                        Logged in as guest Buyer. Place a few orders, then switch to Delivery Partner and Seller to see the same orders there.
+                    </div>
+                </aside>
+
+                <div class="content-card">
+                    <div class="content-header">
+                        <div>
+                            <h2>Shop groceries in minutes</h2>
+                            <div class="content-tagline" id="buyerHeaderTagline">
+                                Search, filter by category, add to cart, and place real demo orders.
+                            </div>
+                        </div>
+                        <div style="font-size:0.75rem;color:var(--muted);text-align:right;">
+                            <div>Cart items: <span id="cartCount">0</span></div>
+                            <div>Total: ₹<span id="cartTotal">0</span></div>
+                            <div id="buyerExistingTag" class="mini-pill hidden">Existing customer</div>
+                        </div>
+                    </div>
+
+                    <div class="pill-tabs-inline">
+                        <button id="buyerTabShop" class="active">Shop</button>
+                        <button id="buyerTabOrders">My orders</button>
+                    </div>
+
+                    <!-- SHOP SECTION -->
+                    <div id="buyerShopSection">
+                        <div class="buyer-top">
+                            <div class="search-box">
+                                <span style="font-size:0.8rem;opacity:0.65;">🔍</span>
+                                <input type="text" id="searchInput" placeholder="Search for milk, rice, snacks..." />
+                            </div>
+                            <button class="btn-ghost btn-sm" id="clearFiltersBtn">Clear filters</button>
+                        </div>
+
+                        <div class="chip-row" id="categoryChips">
+                            <!-- populated by JS -->
+                        </div>
+
+                        <div class="product-grid" id="productGrid">
+                            <!-- populated by JS -->
+                        </div>
+
+                        <div class="cart-summary" id="cartSummary">
+                            <!-- populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- ORDERS SECTION -->
+                    <div id="buyerOrdersSection" class="hidden">
+                        <h3 style="font-size:0.9rem;margin-bottom:0.5rem;">My orders</h3>
+                        <div id="buyerOrdersList" class="order-list">
+                            <!-- JS -->
+                        </div>
+                    </div>
+
+                    <!-- ORDER HISTORY SECTION -->
+                    <div id="buyerHistorySection" class="hidden">
+                        <h3 style="font-size:0.9rem;margin-bottom:0.5rem;">Order history</h3>
+                        <div id="buyerHistoryList" class="order-list">
+                            <!-- JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SELLER DASHBOARD -->
+        <section id="sellerPage" class="page hidden">
+            <div class="dashboard-layout">
+                <aside class="sidebar">
+                    <h3 class="sidebar-title">Seller dashboard</h3>
+                    <div class="sidebar-nav">
+                        <button id="sellerNavProducts" class="active">Products</button>
+                        <button id="sellerNavOrders">Orders</button>
+                        <button id="sellerNavIncome">Income</button>
+                    </div>
+                    <div class="sidebar-note">
+                        Manage inventory, watch orders from buyers, mark "Ready for pickup", and track income from delivered orders.
+                    </div>
+                </aside>
+
+                <div class="content-card">
+                    <div class="content-header">
+                        <div>
+                            <h2 id="sellerHeaderTitle">Products</h2>
+                            <div class="content-tagline" id="sellerHeaderTagline">
+                                Inventory directly powers the Buyer storefront.
+                            </div>
+                        </div>
+                        <div style="font-size:0.75rem;color:var(--muted);text-align:right;">
+                            <div>Products: <span id="sellerProductCount">0</span></div>
+                            <div>Orders: <span id="sellerOrdersCount">0</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Seller sections -->
+                    <div id="sellerProductsSection">
+                        <div class="two-column">
+                            <div>
+                                <table>
+                                    <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Category</th>
+                                        <th>Price</th>
+                                        <th>Qty label</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="sellerProductsTable">
+                                    <!-- JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div>
+                                <h3 style="font-size:0.9rem;margin-bottom:0.5rem;" id="sellerFormTitle">
+                                    Add new product
+                                </h3>
+                                <div class="form-group">
+                                    <label for="sellerTitle">Product title</label>
+                                    <input id="sellerTitle" type="text" placeholder="Amul Taaza Milk 1L">
+                                </div>
+                                <div class="small-inputs">
+                                    <div class="form-group">
+                                        <label for="sellerCategory">Category</label>
+                                        <input id="sellerCategory" type="text" placeholder="Dairy">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sellerPrice">Price (₹)</label>
+                                        <input id="sellerPrice" type="number" placeholder="65">
+                                    </div>
+                                </div>
+                                <div class="small-inputs">
+                                    <div class="form-group">
+                                        <label for="sellerQtyLabel">Quantity label</label>
+                                        <input id="sellerQtyLabel" type="text" placeholder="1L pack">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sellerTagline">Tagline (optional)</label>
+                                        <input id="sellerTagline" type="text" placeholder="Fresh & tasty">
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary" style="width:100%;margin-top:0.6rem" id="saveProductBtn">
+                                    Save product
+                                </button>
+                                <button class="btn btn-outline" style="width:100%;margin-top:0.3rem" id="resetProductFormBtn">
+                                    Cancel edit / Reset
+                                </button>
+                                <div class="form-note">
+                                    Tip: Add a few products and check the Buyer tab. You’ll see them appear automatically.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="sellerOrdersSection" class="hidden">
+                        <h3 style="font-size:0.9rem;margin-bottom:0.4rem;">Incoming orders</h3>
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody id="sellerOrdersTable">
+                            <!-- JS -->
+                            </tbody>
+                        </table>
+                        <div class="form-note" style="margin-top:0.5rem;">
+                            • Mark orders "Ready for pickup" after packing. <br>
+                            • You can cancel if not yet picked or delivered.
+                        </div>
+                    </div>
+
+                    <div id="sellerIncomeSection" class="hidden">
+                        <h3 style="font-size:0.9rem;margin-bottom:0.4rem;">Income overview</h3>
+                        <div class="income-summary">
+                            <div class="income-card">
+                                Today income<br>
+                                <strong>₹<span id="sellerIncomeToday">0</span></strong>
+                            </div>
+                            <div class="income-card">
+                                This month income<br>
+                                <strong>₹<span id="sellerIncomeMonth">0</span></strong>
+                            </div>
+                            <div class="income-card">
+                                All time income<br>
+                                <strong>₹<span id="sellerIncomeTotal">0</span></strong>
+                            </div>
+                        </div>
+                        <div class="admin-table-wrapper">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Status</th>
+                                    <th>Amount</th>
+                                </tr>
+                                </thead>
+                                <tbody id="sellerIncomeTable">
+                                <!-- JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- DELIVERY PARTNER DASHBOARD -->
+        <section id="deliveryPage" class="page hidden">
+            <div class="dashboard-layout">
+                <aside class="sidebar">
+                    <h3 class="sidebar-title">Delivery console</h3>
+                    <div class="sidebar-nav">
+                        <button id="dpNavNew" class="active">New orders</button>
+                        <button id="dpNavActive">Active</button>
+                        <button id="dpNavHistory">History & income</button>
+                    </div>
+                    <div class="sidebar-note">
+                        Accept or reject new orders, move them through the delivery flow, and track daily/monthly income.
+                    </div>
+                </aside>
+
+                <div class="content-card">
+                    <div class="content-header">
+                        <div>
+                            <h2 id="dpHeaderTitle">New orders</h2>
+                            <div class="content-tagline" id="dpHeaderTagline">
+                                Accept orders waiting for a delivery partner.
+                            </div>
+                        </div>
+                        <div style="font-size:0.75rem;color:var(--muted);text-align:right;">
+                            <div>New: <span id="dpNewCount">0</span></div>
+                            <div>Active: <span id="dpActiveCount">0</span></div>
+                            <div>Delivered: <span id="dpDeliveredCount">0</span></div>
+                        </div>
+                    </div>
+
+                    <div id="dpNewSection">
+                        <div id="dpNewOrdersList" class="order-list"></div>
+                    </div>
+
+                    <div id="dpActiveSection" class="hidden">
+                        <div id="dpActiveOrdersList" class="order-list"></div>
+                    </div>
+
+                    <div id="dpHistorySection" class="hidden">
+                        <div class="income-summary">
+                            <div class="income-card">
+                                Today income<br>
+                                <strong>₹<span id="dpIncomeToday">0</span></strong>
+                            </div>
+                            <div class="income-card">
+                                This month income<br>
+                                <strong>₹<span id="dpIncomeMonth">0</span></strong>
+                            </div>
+                            <div class="income-card">
+                                All time income<br>
+                                <strong>₹<span id="dpIncomeTotal">0</span></strong>
+                            </div>
+                        </div>
+                        <h3 style="font-size:0.9rem;margin-bottom:0.4rem;">Delivered orders</h3>
+                        <div id="dpHistoryList" class="order-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN PANEL -->
+        <section id="adminPage" class="page hidden">
+            <div class="dashboard-layout">
+                <aside class="sidebar">
+                    <h3 class="sidebar-title">Admin panel</h3>
+                    <div class="sidebar-nav">
+                        <button id="adminNavOverview" class="active">Overview</button>
+                        <button id="adminNavProducts">Products</button>
+                        <button id="adminNavOrders">Orders</button>
+                    </div>
+                    <div class="sidebar-note">
+                        Read-only analytics from everything happening on the frontend.
+                        No backend — perfect as a project starter.
+                    </div>
+                </aside>
+
+                <div class="content-card">
+                    <div class="content-header">
+                        <div>
+                            <h2 id="adminHeaderTitle">Platform overview</h2>
+                            <div class="content-tagline" id="adminHeaderTagline">
+                                Quick snapshot of products, orders and income.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="adminOverviewSection">
+                        <div class="stats-row">
+                            <div class="stat-card">
+                                <div class="stat-label">Total products</div>
+                                <div class="stat-value" id="adminTotalProducts">0</div>
+                                <div class="stat-trend">Bound to seller catalog</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Total orders</div>
+                                <div class="stat-value" id="adminTotalOrders">0</div>
+                                <div class="stat-trend">Across all statuses</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Delivered orders</div>
+                                <div class="stat-value" id="adminDeliveredOrders">0</div>
+                                <div class="stat-trend">Completed deliveries</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Platform income (delivered)</div>
+                                <div class="stat-value">₹<span id="adminPlatformIncome">0</span></div>
+                                <div class="stat-trend">Sum of delivered order totals</div>
+                            </div>
+                        </div>
+
+                        <div style="font-size:0.8rem;margin-bottom:0.4rem;">
+                            <span class="mini-pill">Seller ID: <span id="adminSellerIdLabel">101</span></span>
+                            &nbsp;
+                            <span class="mini-pill">Delivery Partner ID: <span id="adminDpIdLabel">501</span></span>
+                            &nbsp;
+                            <span class="mini-pill">Buyer ID: <span id="adminBuyerIdLabel">1</span></span>
+                        </div>
+                    </div>
+
+                    <div id="adminProductsSection" class="hidden">
+                        <h3 style="font-size:0.9rem;margin-bottom:0.4rem;">Products overview</h3>
+                        <div class="admin-table-wrapper">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                </tr>
+                                </thead>
+                                <tbody id="adminProductsTable">
+                                <!-- JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="adminOrdersSection" class="hidden">
+                        <h3 style="font-size:0.9rem;margin:0.4rem 0;">Orders overview</h3>
+                        <div class="admin-table-wrapper">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Order ID</th>
+                                    <th>Buyer</th>
+                                    <th>Seller</th>
+                                    <th>Partner</th>
+                                    <th>Status</th>
+                                    <th>Total</th>
+                                </tr>
+                                </thead>
+                                <tbody id="adminOrdersTable">
+                                <!-- JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        VelloMart demo · Single page frontend · HTML + CSS + Vanilla JS · Buyer ↔ Seller ↔ Delivery ↔ Admin
+    </footer>
+</div>
+
+<script>
+    // ---------- CONSTANT IDs ----------
+    const BUYER_ID = 1;
+    const SELLER_ID = 101;
+    const DP_ID = 501;
+    const ADMIN_ID = 900;
+    const DELIVERY_FEE_PER_ORDER = 20; // fixed earning for DP per delivered order
+
+    // ---------- STATE ----------
+    const state = {
+        currentRole: "guest",
+        currentUser: null, // {role, id, name, email}
+        profiles: {
+            buyer: { id: BUYER_ID, name: "Buyer #1", email: "" },
+            seller: { id: SELLER_ID, name: "Seller #101", email: "" },
+            delivery: { id: DP_ID, name: "Delivery Partner #501", email: "" },
+            admin: { id: ADMIN_ID, name: "Platform Admin", email: "" }
+        },
+        products: [
+            { id: 1, title: "Amul Taaza Toned Milk", category: "Dairy", price: 65, qtyLabel: "1L pack", tagline: "Fresh & tasty" },
+            { id: 2, title: "Aashirvaad Atta", category: "Atta, Rice & Dal", price: 295, qtyLabel: "5kg pack", tagline: "Soft rotis" },
+            { id: 3, title: "Lay's Magic Masala", category: "Snacks", price: 20, qtyLabel: "52g pack", tagline: "Spicy & crunchy" },
+            { id: 4, title: "Coca Cola", category: "Drinks & Juices", price: 40, qtyLabel: "750ml bottle", tagline: "Chilled & refreshing" },
+            { id: 5, title: "Parle-G Biscuits", category: "Biscuits & Cookies", price: 10, qtyLabel: "80g pack", tagline: "Classic taste" }
+        ],
+        nextProductId: 6,
+        cart: [],
+        orders: [], // filled when buyer places
+        nextOrderId: 1001,
+        sellerEditId: null,
+        activeCategory: "All",
+        searchQuery: "",
+        authMode: "login",
+        // navigation tabs
+        buyerTab: "shop", // 'shop' | 'orders' | 'history'
+        sellerTab: "products", // 'products' | 'orders' | 'income'
+        dpTab: "new", // 'new' | 'active' | 'history'
+        adminTab: "overview" // 'overview' | 'products' | 'orders'
+    };
+
+    // ---------- UTILITIES ----------
+    function qs(id) {
+        return document.getElementById(id);
+    }
+
+    function showPage(pageId) {
+        const sectionIds = ["landingPage", "authPage", "buyerPage", "sellerPage", "deliveryPage", "adminPage"];
+        sectionIds.forEach(id => {
+            const elem = qs(id);
+            if (elem) elem.classList.add("hidden");
+        });
+        const page = qs(pageId);
+        if (page) page.classList.remove("hidden");
+    }
+
+    function setRole(role) {
+        state.currentRole = role;
+        let label = "Guest";
+        let userLabel = "";
+        if (role === "buyer") {
+            const p = state.profiles.buyer;
+            state.currentUser = { role, id: p.id, name: p.name, email: p.email };
+            label = "Buyer";
+            userLabel = `${p.name} · ID ${p.id}`;
+            showPage("buyerPage");
+        } else if (role === "seller") {
+            const p = state.profiles.seller;
+            state.currentUser = { role, id: p.id, name: p.name, email: p.email };
+            label = "Seller";
+            userLabel = `${p.name} · ID ${p.id}`;
+            showPage("sellerPage");
+        } else if (role === "delivery") {
+            const p = state.profiles.delivery;
+            state.currentUser = { role, id: p.id, name: p.name, email: p.email };
+            label = "Delivery Partner";
+            userLabel = `${p.name} · ID ${p.id}`;
+            showPage("deliveryPage");
+        } else if (role === "admin") {
+            const p = state.profiles.admin;
+            state.currentUser = { role, id: p.id, name: p.name, email: p.email };
+            label = "Admin";
+            userLabel = `${p.name} · ID ${p.id}`;
+            showPage("adminPage");
+        } else {
+            state.currentUser = null;
+            label = "Guest";
+            userLabel = "";
+            showPage("landingPage");
+        }
+
+        qs("currentRoleLabel").textContent = label;
+        qs("currentUserLabel").textContent = userLabel;
+        renderAll();
+    }
+
+    function formatStatus(status) {
+        const map = {
+            pending_accept: "Waiting for partner",
+            accepted: "Accepted",
+            ready_for_pickup: "Ready for pickup",
+            picked: "Picked",
+            delivered: "Delivered",
+            cancelled_by_buyer: "Cancelled by buyer",
+            seller_cancelled: "Cancelled by seller",
+            rejected: "Rejected by partner"
+        };
+        return map[status] || status;
+    }
+
+    function statusClass(status) {
+        if (status === "pending_accept") return "status-pending";
+        if (status === "accepted" || status === "ready_for_pickup") return "status-accepted";
+        if (status === "picked") return "status-picked";
+        if (status === "delivered") return "status-delivered";
+        if (status === "cancelled_by_buyer" || status === "seller_cancelled") return "status-cancelled";
+        if (status === "rejected") return "status-rejected";
+        return "";
+    }
+
+    function formatDateTime(d) {
+        if (!d) return "-";
+        if (!(d instanceof Date)) d = new Date(d);
+        return d.toLocaleString(undefined, { hour12: false });
+    }
+
+    function isSameDay(d1, d2) {
+        return d1.getFullYear() === d2.getFullYear() &&
+            d1.getMonth() === d2.getMonth() &&
+            d1.getDate() === d2.getDate();
+    }
+
+    function isSameMonth(d1, d2) {
+        return d1.getFullYear() === d2.getFullYear() &&
+            d1.getMonth() === d2.getMonth();
+    }
+
+    function getBuyerName(id) {
+        if (id === state.profiles.buyer.id) return state.profiles.buyer.name;
+        return `Buyer #${id}`;
+    }
+
+    function getSellerName(id) {
+        if (id === state.profiles.seller.id) return state.profiles.seller.name;
+        return `Seller #${id}`;
+    }
+
+    function getDpName(id) {
+        if (!id) return "-";
+        if (id === state.profiles.delivery.id) return state.profiles.delivery.name;
+        return `Partner #${id}`;
+    }
+
+    // cart helpers
+    function getCartQty(productId) {
+        const item = state.cart.find(c => c.productId === productId);
+        return item ? item.qty : 0;
+    }
+
+    function removeFromCart(productId) {
+        const idx = state.cart.findIndex(c => c.productId === productId);
+        if (idx === -1) return;
+        state.cart[idx].qty -= 1;
+        if (state.cart[idx].qty <= 0) {
+            state.cart.splice(idx, 1);
+        }
+        renderCart();
+    }
+
+    // ---------- RENDER MAIN ----------
+    function renderAll() {
+        renderBuyer();
+        renderBuyerOrders();
+        renderBuyerHistory();
+        renderSeller();
+        renderSellerOrders();
+        renderSellerIncome();
+        renderDelivery();
+        renderAdmin();
+    }
+
+    // ---------- BUYER ----------
+    function getCategories() {
+        const cats = new Set(state.products.map(p => p.category));
+        return ["All", ...cats];
+    }
+
+    function filteredProducts() {
+        return state.products.filter(p => {
+            const matchCat = state.activeCategory === "All" || p.category === state.activeCategory;
+            const q = state.searchQuery.trim().toLowerCase();
+            const matchSearch = !q ||
+                p.title.toLowerCase().includes(q) ||
+                p.category.toLowerCase().includes(q);
+            return matchCat && matchSearch;
+        });
+    }
+
+    function renderBuyer() {
+        // note text
+        const note = qs("buyerNote");
+        if (state.currentUser && state.currentUser.role === "buyer") {
+            note.textContent = `Logged in as ${state.currentUser.name} (ID ${state.currentUser.id}). Place orders and track them here.`;
+        } else {
+            note.textContent = "Logged in as guest Buyer. Place a few orders, then switch to Delivery Partner and Seller to see the same orders there.";
+        }
+
+        // existing customer pill
+        const buyerOrders = state.orders.filter(o => o.buyerId === BUYER_ID);
+        if (buyerOrders.length > 0) {
+            qs("buyerExistingTag").classList.remove("hidden");
+        } else {
+            qs("buyerExistingTag").classList.add("hidden");
+        }
+
+        // category chips
+        const chipsContainer = qs("categoryChips");
+        if (!chipsContainer) return;
+        chipsContainer.innerHTML = "";
+        getCategories().forEach(cat => {
+            const btn = document.createElement("button");
+            btn.className = "chip" + (cat === state.activeCategory ? " active" : "");
+            btn.textContent = cat;
+            btn.addEventListener("click", () => {
+                state.activeCategory = cat;
+                renderBuyer();
+            });
+            chipsContainer.appendChild(btn);
+        });
+
+        // products grid with + / - stepper
+        const grid = qs("productGrid");
+        grid.innerHTML = "";
+        filteredProducts().forEach(prod => {
+            const qtyInCart = getCartQty(prod.id);
+
+            const card = document.createElement("div");
+            card.className = "product-card";
+            card.innerHTML = `
+                <div class="product-img">IMG</div>
+                <div class="product-title">${prod.title}</div>
+                <div class="qty">${prod.qtyLabel || ""}</div>
+                <div class="product-meta">
+                    <div>
+                        <div class="price">₹${prod.price}</div>
+                        <div class="qty" style="font-size:0.65rem;">${prod.category}</div>
+                    </div>
+                    <div class="stepper-wrapper">
+                        ${
+                            qtyInCart === 0
+                                ? `<button class="btn btn-primary btn-sm stepper-add-btn">+</button>`
+                                : `
+                                    <div class="qty-stepper">
+                                        <button class="stepper-btn stepper-minus">-</button>
+                                        <span class="stepper-qty">${qtyInCart}</span>
+                                        <button class="stepper-btn stepper-plus">+</button>
+                                    </div>
+                                  `
+                        }
+                    </div>
+                </div>
+            `;
+
+            const addBtn = card.querySelector(".stepper-add-btn");
+            if (addBtn) {
+                addBtn.addEventListener("click", () => {
+                    addToCart(prod.id);
+                    renderBuyer(); // re-render to show stepper with qty
+                });
+            }
+
+            const minusBtn = card.querySelector(".stepper-minus");
+            const plusBtn = card.querySelector(".stepper-plus");
+
+            if (minusBtn) {
+                minusBtn.addEventListener("click", () => {
+                    removeFromCart(prod.id);
+                    renderBuyer();
+                });
+            }
+
+            if (plusBtn) {
+                plusBtn.addEventListener("click", () => {
+                    addToCart(prod.id);
+                    renderBuyer();
+                });
+            }
+
+            grid.appendChild(card);
+        });
+
+        renderCart();
+        renderBuyerTabs();
+    }
+
+    function addToCart(productId) {
+        const existing = state.cart.find(c => c.productId === productId);
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            state.cart.push({ productId, qty: 1 });
+        }
+        renderCart();
+    }
+
+    function renderCart() {
+        const cartCountEl = qs("cartCount");
+        const cartTotalEl = qs("cartTotal");
+        const cartSummary = qs("cartSummary");
+
+        let count = 0;
+        let total = 0;
+        state.cart.forEach(item => {
+            const prod = state.products.find(p => p.id === item.productId);
+            if (prod) {
+                count += item.qty;
+                total += item.qty * prod.price;
+            }
+        });
+
+        cartCountEl.textContent = count;
+        cartTotalEl.textContent = total.toFixed(0);
+
+        if (count === 0) {
+            cartSummary.innerHTML = `<div style="font-size:0.75rem;color:var(--muted);">Your cart is empty. Add a few items to see them here.</div>`;
+            return;
+        }
+
+        const lines = state.cart.map(item => {
+            const prod = state.products.find(p => p.id === item.productId);
+            if (!prod) return "";
+            return `<div class="cart-line">
+                        <span>${prod.title} × ${item.qty}</span>
+                        <span>₹${(item.qty * prod.price).toFixed(0)}</span>
+                    </div>`;
+        }).join("");
+
+        cartSummary.innerHTML = `
+            <div style="font-size:0.8rem;margin-bottom:0.3rem;"><strong>Cart summary</strong></div>
+            ${lines}
+            <div class="cart-line" style="margin-top:0.3rem;font-weight:600;">
+                <span>Items total</span>
+                <span>₹${total.toFixed(0)}</span>
+            </div>
+            <div class="cart-line" style="font-size:0.7rem;color:var(--muted);">
+                <span>Delivery fee (fixed)</span>
+                <span>₹${DELIVERY_FEE_PER_ORDER}</span>
+            </div>
+            <div class="cart-line" style="margin-top:0.3rem;font-weight:600;">
+                <span>Order total</span>
+                <span>₹${(total + DELIVERY_FEE_PER_ORDER).toFixed(0)}</span>
+            </div>
+        `;
+
+        const actions = document.createElement("div");
+        actions.className = "cart-actions";
+        const placeBtn = document.createElement("button");
+        placeBtn.className = "btn btn-primary btn-sm";
+        placeBtn.textContent = "Place order";
+        placeBtn.addEventListener("click", placeOrder);
+        actions.appendChild(placeBtn);
+        cartSummary.appendChild(actions);
+    }
+
+    function placeOrder() {
+        if (state.cart.length === 0) {
+            alert("Your cart is empty.");
+            return;
+        }
+
+        const buyerId = BUYER_ID;
+        let total = 0;
+        const items = state.cart.map(ci => {
+            const prod = state.products.find(p => p.id === ci.productId);
+            const price = prod ? prod.price : 0;
+            total += price * ci.qty;
+            return {
+                productId: ci.productId,
+                title: prod ? prod.title : "Unknown",
+                qty: ci.qty,
+                price
+            };
+        });
+
+        const now = new Date();
+        const order = {
+            id: state.nextOrderId++,
+            buyerId,
+            sellerId: SELLER_ID,
+            deliveryPartnerId: null,
+            status: "pending_accept",
+            items,
+            totalAmount: total,
+            deliveryFee: DELIVERY_FEE_PER_ORDER,
+            createdAt: now,
+            updatedAt: now,
+            deliveredAt: null,
+            cancelledReason: null
+        };
+
+        state.orders.unshift(order);
+        state.cart = [];
+        renderAll();
+        alert("Order placed! Your order ID is #" + order.id);
+    }
+
+    function buyerCanCancel(order) {
+        return ["pending_accept", "accepted", "ready_for_pickup"].includes(order.status);
+    }
+
+    function cancelOrderByBuyer(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!buyerCanCancel(order)) {
+            alert("This order can no longer be cancelled.");
+            return;
+        }
+        if (!confirm("Cancel this order?")) return;
+        order.status = "cancelled_by_buyer";
+        order.updatedAt = new Date();
+        order.cancelledReason = "Cancelled by buyer";
+        renderAll();
+    }
+
+    function renderBuyerOrders() {
+        const list = qs("buyerOrdersList");
+        if (!list) return;
+        list.innerHTML = "";
+
+        // show only active / in-progress orders here
+        const activeStatuses = ["pending_accept", "accepted", "ready_for_pickup", "picked"];
+        const myOrders = state.orders.filter(o => o.buyerId === BUYER_ID && activeStatuses.includes(o.status));
+
+        if (myOrders.length === 0) {
+            list.innerHTML = `<div style="font-size:0.75rem;color:var(--muted);">No active orders. Place an order or check Order history.</div>`;
+            return;
+        }
+
+        myOrders.forEach(order => {
+            const card = document.createElement("div");
+            card.className = "order-card";
+
+            const stClass = statusClass(order.status);
+            const statusLabel = formatStatus(order.status);
+            const sellerName = getSellerName(order.sellerId);
+            const dpName = order.deliveryPartnerId ? getDpName(order.deliveryPartnerId) : "Not assigned yet";
+
+            const itemsText = order.items.map(i => `${i.title} × ${i.qty}`).join(", ");
+
+            card.innerHTML = `
+                <div class="order-header-row">
+                    <div>
+                        <div style="font-size:0.8rem;font-weight:600;">Order #${order.id}</div>
+                        <div class="order-meta-line">Placed: ${formatDateTime(order.createdAt)}</div>
+                    </div>
+                    <div class="status-pill ${stClass}">
+                        ${statusLabel}
+                    </div>
+                </div>
+                <div class="order-meta-line">Seller: ${sellerName} (ID ${order.sellerId})</div>
+                <div class="order-meta-line">Delivery partner: ${dpName}${order.deliveryPartnerId ? ` (ID ${order.deliveryPartnerId})` : ""}</div>
+                <div class="order-meta-line">Items: ${itemsText}</div>
+                <div class="order-meta-line">Total: ₹${order.totalAmount.toFixed(0)} + ₹${order.deliveryFee} delivery</div>
+            `;
+
+            const actions = document.createElement("div");
+            actions.className = "order-actions";
+
+            if (buyerCanCancel(order)) {
+                const cancelBtn = document.createElement("button");
+                cancelBtn.className = "btn btn-outline btn-sm";
+                cancelBtn.textContent = "Cancel order";
+                cancelBtn.addEventListener("click", () => cancelOrderByBuyer(order.id));
+                actions.appendChild(cancelBtn);
+            }
+
+            card.appendChild(actions);
+            list.appendChild(card);
+        });
+    }
+
+    function renderBuyerHistory() {
+        const list = qs("buyerHistoryList");
+        if (!list) return;
+        list.innerHTML = "";
+
+        const historyStatuses = ["delivered", "cancelled_by_buyer", "seller_cancelled", "rejected"];
+        const historyOrders = state.orders.filter(o => o.buyerId === BUYER_ID && historyStatuses.includes(o.status));
+
+        if (historyOrders.length === 0) {
+            list.innerHTML = `<div style="font-size:0.75rem;color:var(--muted);">No past orders yet. Your delivered / cancelled orders will appear here.</div>`;
+            return;
+        }
+
+        historyOrders.forEach(order => {
+            const card = document.createElement("div");
+            card.className = "order-card";
+
+            const stClass = statusClass(order.status);
+            const statusLabel = formatStatus(order.status);
+            const sellerName = getSellerName(order.sellerId);
+            const dpName = order.deliveryPartnerId ? getDpName(order.deliveryPartnerId) : "-";
+
+            const itemsText = order.items.map(i => `${i.title} × ${i.qty}`).join(", ");
+            const when = order.deliveredAt || order.updatedAt || order.createdAt;
+
+            card.innerHTML = `
+                <div class="order-header-row">
+                    <div>
+                        <div style="font-size:0.8rem;font-weight:600;">Order #${order.id}</div>
+                        <div class="order-meta-line">Updated: ${formatDateTime(when)}</div>
+                    </div>
+                    <div class="status-pill ${stClass}">
+                        ${statusLabel}
+                    </div>
+                </div>
+                <div class="order-meta-line">Seller: ${sellerName} (ID ${order.sellerId})</div>
+                <div class="order-meta-line">Delivery partner: ${dpName}${order.deliveryPartnerId ? ` (ID ${order.deliveryPartnerId})` : ""}</div>
+                <div class="order-meta-line">Items: ${itemsText}</div>
+                <div class="order-meta-line">Total: ₹${order.totalAmount.toFixed(0)} + ₹${order.deliveryFee} delivery</div>
+                ${order.cancelledReason ? `<div class="order-meta-line">Reason: ${order.cancelledReason}</div>` : ""}
+            `;
+            list.appendChild(card);
+        });
+    }
+
+    function renderBuyerTabs() {
+        const shopSection = qs("buyerShopSection");
+        const ordersSection = qs("buyerOrdersSection");
+        const historySection = qs("buyerHistorySection");
+        const shopTab = qs("buyerTabShop");
+        const ordersTab = qs("buyerTabOrders");
+
+        // reset visibility
+        shopSection.classList.add("hidden");
+        ordersSection.classList.add("hidden");
+        historySection.classList.add("hidden");
+
+        shopTab.classList.remove("active");
+        ordersTab.classList.remove("active");
+
+        if (state.buyerTab === "shop") {
+            shopSection.classList.remove("hidden");
+            shopTab.classList.add("active");
+        } else if (state.buyerTab === "orders") {
+            ordersSection.classList.remove("hidden");
+            ordersTab.classList.add("active");
+        } else if (state.buyerTab === "history") {
+            historySection.classList.remove("hidden");
+            // no pill active when history is selected via sidebar
+        }
+    }
+
+    // ---------- SELLER ----------
+    function renderSeller() {
+        const tableBody = qs("sellerProductsTable");
+        if (!tableBody) return;
+        tableBody.innerHTML = "";
+
+        state.products.forEach(prod => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${prod.title}</td>
+                <td>${prod.category}</td>
+                <td>₹${prod.price}</td>
+                <td>${prod.qtyLabel || ""}</td>
+                <td>
+                    <div class="table-actions">
+                        <button class="btn btn-outline btn-sm">Edit</button>
+                        <button class="btn btn-danger btn-sm">Delete</button>
+                    </div>
+                </td>
+            `;
+            const [editBtn, deleteBtn] = tr.querySelectorAll("button");
+            editBtn.addEventListener("click", () => startEditProduct(prod.id));
+            deleteBtn.addEventListener("click", () => deleteProduct(prod.id));
+            tableBody.appendChild(tr);
+        });
+
+        qs("sellerProductCount").textContent = state.products.length;
+        qs("sellerOrdersCount").textContent = state.orders.filter(o => o.sellerId === SELLER_ID).length;
+
+        renderSellerTabs();
+    }
+
+    function startEditProduct(id) {
+        const prod = state.products.find(p => p.id === id);
+        if (!prod) return;
+        state.sellerEditId = id;
+        qs("sellerFormTitle").textContent = "Edit product";
+        qs("sellerTitle").value = prod.title;
+        qs("sellerCategory").value = prod.category;
+        qs("sellerPrice").value = prod.price;
+        qs("sellerQtyLabel").value = prod.qtyLabel || "";
+        qs("sellerTagline").value = prod.tagline || "";
+    }
+
+    function resetProductForm() {
+        state.sellerEditId = null;
+        qs("sellerFormTitle").textContent = "Add new product";
+        qs("sellerTitle").value = "";
+        qs("sellerCategory").value = "";
+        qs("sellerPrice").value = "";
+        qs("sellerQtyLabel").value = "";
+        qs("sellerTagline").value = "";
+    }
+
+    function saveProduct() {
+        const title = qs("sellerTitle").value.trim();
+        const category = qs("sellerCategory").value.trim() || "Others";
+        const price = parseFloat(qs("sellerPrice").value) || 0;
+        const qtyLabel = qs("sellerQtyLabel").value.trim();
+        const tagline = qs("sellerTagline").value.trim();
+
+        if (!title || price <= 0) {
+            alert("Please enter at least a title and a valid price.");
+            return;
+        }
+
+        if (state.sellerEditId) {
+            const prod = state.products.find(p => p.id === state.sellerEditId);
+            if (prod) {
+                prod.title = title;
+                prod.category = category;
+                prod.price = price;
+                prod.qtyLabel = qtyLabel;
+                prod.tagline = tagline;
+            }
+        } else {
+            state.products.push({
+                id: state.nextProductId++,
+                title,
+                category,
+                price,
+                qtyLabel,
+                tagline
+            });
+        }
+
+        resetProductForm();
+        renderAll();
+    }
+
+    function deleteProduct(id) {
+        if (!confirm("Delete this product?")) return;
+        state.products = state.products.filter(p => p.id !== id);
+        renderAll();
+    }
+
+    function sellerCanCancel(order) {
+        return !["delivered", "picked", "seller_cancelled"].includes(order.status);
+    }
+
+    function sellerCanMarkReady(order) {
+        return order.status === "accepted";
+    }
+
+    function sellerMarkReady(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        order.status = "ready_for_pickup";
+        order.updatedAt = new Date();
+        renderAll();
+    }
+
+    function sellerCancelOrder(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!sellerCanCancel(order)) {
+            alert("This order can no longer be cancelled.");
+            return;
+        }
+        if (!confirm("Cancel this order for the customer?")) return;
+        order.status = "seller_cancelled";
+        order.updatedAt = new Date();
+        order.cancelledReason = "Cancelled by seller";
+        renderAll();
+    }
+
+    function renderSellerOrders() {
+        const tbody = qs("sellerOrdersTable");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        const sellerOrders = state.orders.filter(o => o.sellerId === SELLER_ID);
+        sellerOrders.forEach(order => {
+            const tr = document.createElement("tr");
+            const statusLabel = formatStatus(order.status);
+            const buyerName = getBuyerName(order.buyerId);
+            const stClass = statusClass(order.status);
+            const total = order.totalAmount;
+
+            tr.innerHTML = `
+                <td>#${order.id}</td>
+                <td>${buyerName} (ID ${order.buyerId})</td>
+                <td><span class="status-pill ${stClass}">${statusLabel}</span></td>
+                <td>₹${total.toFixed(0)}</td>
+                <td></td>
+            `;
+            const actionsTd = tr.querySelector("td:last-child");
+            const actionsDiv = document.createElement("div");
+            actionsDiv.className = "table-actions";
+
+            if (sellerCanMarkReady(order)) {
+                const readyBtn = document.createElement("button");
+                readyBtn.className = "btn btn-outline btn-sm";
+                readyBtn.textContent = "Ready for pickup";
+                readyBtn.addEventListener("click", () => sellerMarkReady(order.id));
+                actionsDiv.appendChild(readyBtn);
+            }
+
+            if (sellerCanCancel(order)) {
+                const cancelBtn = document.createElement("button");
+                cancelBtn.className = "btn btn-danger btn-sm";
+                cancelBtn.textContent = "Cancel";
+                cancelBtn.addEventListener("click", () => sellerCancelOrder(order.id));
+                actionsDiv.appendChild(cancelBtn);
+            }
+
+            if (!actionsDiv.children.length) {
+                actionsDiv.textContent = "-";
+            }
+
+            actionsTd.appendChild(actionsDiv);
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderSellerIncome() {
+        const todayEl = qs("sellerIncomeToday");
+        const monthEl = qs("sellerIncomeMonth");
+        const totalEl = qs("sellerIncomeTotal");
+        const tbody = qs("sellerIncomeTable");
+        if (!todayEl || !tbody) return;
+
+        const now = new Date();
+        const sellerOrders = state.orders.filter(o => o.sellerId === SELLER_ID && o.status === "delivered");
+
+        let totalToday = 0;
+        let totalMonth = 0;
+        let total = 0;
+
+        sellerOrders.forEach(order => {
+            const baseDate = order.deliveredAt ? new Date(order.deliveredAt) : new Date(order.createdAt);
+            total += order.totalAmount;
+            if (isSameDay(baseDate, now)) totalToday += order.totalAmount;
+            if (isSameMonth(baseDate, now)) totalMonth += order.totalAmount;
+        });
+
+        todayEl.textContent = totalToday.toFixed(0);
+        monthEl.textContent = totalMonth.toFixed(0);
+        totalEl.textContent = total.toFixed(0);
+
+        tbody.innerHTML = "";
+        sellerOrders.forEach(order => {
+            const tr = document.createElement("tr");
+            const buyerName = getBuyerName(order.buyerId);
+            tr.innerHTML = `
+                <td>#${order.id}</td>
+                <td>${formatDateTime(order.deliveredAt || order.updatedAt)}</td>
+                <td>${buyerName}</td>
+                <td>${formatStatus(order.status)}</td>
+                <td>₹${order.totalAmount.toFixed(0)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderSellerTabs() {
+        const productsSection = qs("sellerProductsSection");
+        const ordersSection = qs("sellerOrdersSection");
+        const incomeSection = qs("sellerIncomeSection");
+        const headerTitle = qs("sellerHeaderTitle");
+        const headerTag = qs("sellerHeaderTagline");
+
+        const navProducts = qs("sellerNavProducts");
+        const navOrders = qs("sellerNavOrders");
+        const navIncome = qs("sellerNavIncome");
+
+        [navProducts, navOrders, navIncome].forEach(btn => btn.classList.remove("active"));
+        productsSection.classList.add("hidden");
+        ordersSection.classList.add("hidden");
+        incomeSection.classList.add("hidden");
+
+        if (state.sellerTab === "products") {
+            productsSection.classList.remove("hidden");
+            navProducts.classList.add("active");
+            headerTitle.textContent = "Products";
+            headerTag.textContent = "Inventory directly powers the Buyer storefront.";
+        } else if (state.sellerTab === "orders") {
+            ordersSection.classList.remove("hidden");
+            navOrders.classList.add("active");
+            headerTitle.textContent = "Orders";
+            headerTag.textContent = "Incoming orders from buyers, with status actions.";
+        } else {
+            incomeSection.classList.remove("hidden");
+            navIncome.classList.add("active");
+            headerTitle.textContent = "Income";
+            headerTag.textContent = "Income summary from delivered orders.";
+        }
+    }
+
+    // ---------- DELIVERY PARTNER ----------
+    function dpCanAccept(order) {
+        return order.status === "pending_accept";
+    }
+
+    function dpCanPick(order) {
+        return order.status === "accepted" || order.status === "ready_for_pickup";
+    }
+
+    function dpCanDeliver(order) {
+        return order.status === "picked";
+    }
+
+    function dpAcceptOrder(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!dpCanAccept(order)) {
+            alert("This order cannot be accepted now.");
+            return;
+        }
+        order.status = "accepted";
+        order.deliveryPartnerId = DP_ID;
+        order.updatedAt = new Date();
+        renderAll();
+    }
+
+    function dpRejectOrder(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!dpCanAccept(order)) {
+            alert("This order cannot be rejected now.");
+            return;
+        }
+        if (!confirm("Reject this order?")) return;
+        order.status = "rejected";
+        order.updatedAt = new Date();
+        renderAll();
+    }
+
+    function dpMarkPicked(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!dpCanPick(order)) {
+            alert("This order cannot be marked picked.");
+            return;
+        }
+        order.status = "picked";
+        order.updatedAt = new Date();
+        renderAll();
+    }
+
+    function dpMarkDelivered(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!dpCanDeliver(order)) {
+            alert("This order cannot be marked delivered.");
+            return;
+        }
+        order.status = "delivered";
+        order.updatedAt = new Date();
+        order.deliveredAt = new Date();
+        renderAll();
+    }
+
+    function renderDelivery() {
+        const newListEl = qs("dpNewOrdersList");
+        const activeListEl = qs("dpActiveOrdersList");
+        const historyListEl = qs("dpHistoryList");
+
+        const newOrders = state.orders.filter(o => o.status === "pending_accept");
+        const activeOrders = state.orders.filter(o =>
+            o.deliveryPartnerId === DP_ID &&
+            ["accepted", "ready_for_pickup", "picked"].includes(o.status)
+        );
+        const historyOrders = state.orders.filter(o =>
+            o.deliveryPartnerId === DP_ID && o.status === "delivered"
+        );
+
+        // header counts
+        qs("dpNewCount").textContent = newOrders.length;
+        qs("dpActiveCount").textContent = activeOrders.length;
+        qs("dpDeliveredCount").textContent = historyOrders.length;
+
+        // NEW
+        newListEl.innerHTML = "";
+        if (newOrders.length === 0) {
+            newListEl.innerHTML = `<div style="font-size:0.75rem;color:var(--muted);">No new orders waiting for acceptance.</div>`;
+        } else {
+            newOrders.forEach(order => {
+                const card = document.createElement("div");
+                card.className = "order-card";
+
+                const itemsText = order.items.map(i => `${i.title} × ${i.qty}`).join(", ");
+                const buyerName = getBuyerName(order.buyerId);
+                const sellerName = getSellerName(order.sellerId);
+
+                card.innerHTML = `
+                    <div class="order-header-row">
+                        <div>
+                            <div style="font-size:0.8rem;font-weight:600;">Order #${order.id}</div>
+                            <div class="order-meta-line">Buyer: ${buyerName} (ID ${order.buyerId})</div>
+                        </div>
+                        <div class="status-pill status-pending">
+                            Waiting
+                        </div>
+                    </div>
+                    <div class="order-meta-line">Seller: ${sellerName} (ID ${order.sellerId})</div>
+                    <div class="order-meta-line">Items: ${itemsText}</div>
+                    <div class="order-meta-line">Value: ₹${order.totalAmount.toFixed(0)} + ₹${order.deliveryFee} delivery</div>
+                `;
+                const actions = document.createElement("div");
+                actions.className = "order-actions";
+                const acceptBtn = document.createElement("button");
+                acceptBtn.className = "btn btn-primary btn-sm";
+                acceptBtn.textContent = "Accept";
+                acceptBtn.addEventListener("click", () => dpAcceptOrder(order.id));
+
+                const rejectBtn = document.createElement("button");
+                rejectBtn.className = "btn btn-outline btn-sm";
+                rejectBtn.textContent = "Reject";
+                rejectBtn.addEventListener("click", () => dpRejectOrder(order.id));
+
+                actions.appendChild(acceptBtn);
+                actions.appendChild(rejectBtn);
+
+                card.appendChild(actions);
+                newListEl.appendChild(card);
+            });
+        }
+
+        // ACTIVE
+        activeListEl.innerHTML = "";
+        if (activeOrders.length === 0) {
+            activeListEl.innerHTML = `<div style="font-size:0.75rem;color:var(--muted);">No active deliveries. Accept a new order to start.</div>`;
+        } else {
+            activeOrders.forEach(order => {
+                const card = document.createElement("div");
+                card.className = "order-card";
+                const stClass = statusClass(order.status);
+                const statusLabel = formatStatus(order.status);
+                const buyerName = getBuyerName(order.buyerId);
+                const sellerName = getSellerName(order.sellerId);
+                const itemsText = order.items.map(i => `${i.title} × ${i.qty}`).join(", ");
+
+                card.innerHTML = `
+                    <div class="order-header-row">
+                        <div>
+                            <div style="font-size:0.8rem;font-weight:600;">Order #${order.id}</div>
+                            <div class="order-meta-line">Buyer: ${buyerName}</div>
+                        </div>
+                        <div class="status-pill ${stClass}">
+                            ${statusLabel}
+                        </div>
+                    </div>
+                    <div class="order-meta-line">Seller: ${sellerName} (ID ${order.sellerId})</div>
+                    <div class="order-meta-line">Items: ${itemsText}</div>
+                    <div class="order-meta-line">Value: ₹${order.totalAmount.toFixed(0)} + ₹${order.deliveryFee} delivery</div>
+                `;
+                const actions = document.createElement("div");
+                actions.className = "order-actions";
+
+                if (dpCanPick(order)) {
+                    const pickBtn = document.createElement("button");
+                    pickBtn.className = "btn btn-outline btn-sm";
+                    pickBtn.textContent = "Mark picked";
+                    pickBtn.addEventListener("click", () => dpMarkPicked(order.id));
+                    actions.appendChild(pickBtn);
+                }
+
+                if (dpCanDeliver(order)) {
+                    const deliverBtn = document.createElement("button");
+                    deliverBtn.className = "btn btn-primary btn-sm";
+                    deliverBtn.textContent = "Mark delivered";
+                    deliverBtn.addEventListener("click", () => dpMarkDelivered(order.id));
+                    actions.appendChild(deliverBtn);
+                }
+
+                if (!actions.children.length) {
+                    actions.textContent = "-";
+                }
+
+                card.appendChild(actions);
+                activeListEl.appendChild(card);
+            });
+        }
+
+        // HISTORY & INCOME
+        historyListEl.innerHTML = "";
+        if (historyOrders.length === 0) {
+            historyListEl.innerHTML = `<div style="font-size:0.75rem;color:var(--muted);">No delivered orders yet.</div>`;
+        } else {
+            historyOrders.forEach(order => {
+                const card = document.createElement("div");
+                card.className = "order-card";
+                const buyerName = getBuyerName(order.buyerId);
+                const sellerName = getSellerName(order.sellerId);
+                const itemsText = order.items.map(i => `${i.title} × ${i.qty}`).join(", ");
+                card.innerHTML = `
+                    <div class="order-header-row">
+                        <div>
+                            <div style="font-size:0.8rem;font-weight:600;">Order #${order.id}</div>
+                            <div class="order-meta-line">Delivered: ${formatDateTime(order.deliveredAt || order.updatedAt)}</div>
+                        </div>
+                        <div class="status-pill status-delivered">
+                            Delivered
+                        </div>
+                    </div>
+                    <div class="order-meta-line">Buyer: ${buyerName} (ID ${order.buyerId})</div>
+                    <div class="order-meta-line">Seller: ${sellerName} (ID ${order.sellerId})</div>
+                    <div class="order-meta-line">Items: ${itemsText}</div>
+                    <div class="order-meta-line">Delivery earning: ₹${order.deliveryFee}</div>
+                `;
+                historyListEl.appendChild(card);
+            });
+        }
+
+        // income summary
+        const now = new Date();
+        let incomeToday = 0;
+        let incomeMonth = 0;
+        let incomeTotal = 0;
+
+        historyOrders.forEach(order => {
+            const d = order.deliveredAt ? new Date(order.deliveredAt) : new Date(order.updatedAt);
+            incomeTotal += order.deliveryFee;
+            if (isSameDay(d, now)) incomeToday += order.deliveryFee;
+            if (isSameMonth(d, now)) incomeMonth += order.deliveryFee;
+        });
+
+        qs("dpIncomeToday").textContent = incomeToday.toFixed(0);
+        qs("dpIncomeMonth").textContent = incomeMonth.toFixed(0);
+        qs("dpIncomeTotal").textContent = incomeTotal.toFixed(0);
+
+        renderDpTabs();
+    }
+
+    function renderDpTabs() {
+        const newSection = qs("dpNewSection");
+        const activeSection = qs("dpActiveSection");
+        const historySection = qs("dpHistorySection");
+        const headerTitle = qs("dpHeaderTitle");
+        const headerTag = qs("dpHeaderTagline");
+
+        const navNew = qs("dpNavNew");
+        const navActive = qs("dpNavActive");
+        const navHistory = qs("dpNavHistory");
+
+        [navNew, navActive, navHistory].forEach(btn => btn.classList.remove("active"));
+        newSection.classList.add("hidden");
+        activeSection.classList.add("hidden");
+        historySection.classList.add("hidden");
+
+        if (state.dpTab === "new") {
+            newSection.classList.remove("hidden");
+            navNew.classList.add("active");
+            headerTitle.textContent = "New orders";
+            headerTag.textContent = "Accept orders waiting for a delivery partner.";
+        } else if (state.dpTab === "active") {
+            activeSection.classList.remove("hidden");
+            navActive.classList.add("active");
+            headerTitle.textContent = "Active deliveries";
+            headerTag.textContent = "Move orders from accepted to picked and delivered.";
+        } else {
+            historySection.classList.remove("hidden");
+            navHistory.classList.add("active");
+            headerTitle.textContent = "History & income";
+            headerTag.textContent = "See delivered orders and income breakdown.";
+        }
+    }
+
+    // ---------- ADMIN ----------
+    function renderAdmin() {
+        const totalProductsEl = qs("adminTotalProducts");
+        if (!totalProductsEl) return;
+
+        const totalOrders = state.orders.length;
+        const deliveredOrders = state.orders.filter(o => o.status === "delivered");
+
+        totalProductsEl.textContent = state.products.length;
+        qs("adminTotalOrders").textContent = totalOrders;
+        qs("adminDeliveredOrders").textContent = deliveredOrders.length;
+
+        let platformIncome = 0;
+        deliveredOrders.forEach(o => {
+            platformIncome += o.totalAmount;
+        });
+        qs("adminPlatformIncome").textContent = platformIncome.toFixed(0);
+
+        qs("adminSellerIdLabel").textContent = SELLER_ID;
+        qs("adminDpIdLabel").textContent = DP_ID;
+        qs("adminBuyerIdLabel").textContent = BUYER_ID;
+
+        // products table
+        const pTable = qs("adminProductsTable");
+        pTable.innerHTML = "";
+        state.products.forEach((p, idx) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${idx + 1}</td>
+                <td>${p.title}</td>
+                <td>${p.category}</td>
+                <td>₹${p.price}</td>
+            `;
+            pTable.appendChild(tr);
+        });
+
+        // orders table
+        const oTable = qs("adminOrdersTable");
+        oTable.innerHTML = "";
+        state.orders.forEach((o, idx) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${idx + 1}</td>
+                <td>#${o.id}</td>
+                <td>${getBuyerName(o.buyerId)} (${o.buyerId})</td>
+                <td>${getSellerName(o.sellerId)} (${o.sellerId})</td>
+                <td>${o.deliveryPartnerId ? getDpName(o.deliveryPartnerId) + " (" + o.deliveryPartnerId + ")" : "-"}</td>
+                <td>${formatStatus(o.status)}</td>
+                <td>₹${o.totalAmount.toFixed(0)}</td>
+            `;
+            oTable.appendChild(tr);
+        });
+
+        renderAdminTabs();
+    }
+
+    function renderAdminTabs() {
+        const overviewSection = qs("adminOverviewSection");
+        const productsSection = qs("adminProductsSection");
+        const ordersSection = qs("adminOrdersSection");
+
+        const navOverview = qs("adminNavOverview");
+        const navProducts = qs("adminNavProducts");
+        const navOrders = qs("adminNavOrders");
+
+        const headerTitle = qs("adminHeaderTitle");
+        const headerTagline = qs("adminHeaderTagline");
+
+        [navOverview, navProducts, navOrders].forEach(btn => btn.classList.remove("active"));
+        overviewSection.classList.add("hidden");
+        productsSection.classList.add("hidden");
+        ordersSection.classList.add("hidden");
+
+        if (state.adminTab === "overview") {
+            overviewSection.classList.remove("hidden");
+            navOverview.classList.add("active");
+            headerTitle.textContent = "Platform overview";
+            headerTagline.textContent = "Quick snapshot of products, orders and income.";
+        } else if (state.adminTab === "products") {
+            productsSection.classList.remove("hidden");
+            navProducts.classList.add("active");
+            headerTitle.textContent = "Products";
+            headerTagline.textContent = "All products from seller catalog.";
+        } else {
+            ordersSection.classList.remove("hidden");
+            navOrders.classList.add("active");
+            headerTitle.textContent = "Orders";
+            headerTagline.textContent = "All orders with buyer, seller and partner IDs.";
+        }
+    }
+
+    // ---------- AUTH ----------
+    function initAuth() {
+        const loginToggle = qs("loginToggle");
+        const signupToggle = qs("signupToggle");
+        const signupExtra = qs("signupExtra");
+        const authHint = qs("authHint");
+
+        loginToggle.addEventListener("click", () => {
+            state.authMode = "login";
+            loginToggle.classList.add("active");
+            signupToggle.classList.remove("active");
+            signupExtra.classList.add("hidden");
+            authHint.textContent = "New here? Switch to Sign up.";
+        });
+
+        signupToggle.addEventListener("click", () => {
+            state.authMode = "signup";
+            signupToggle.classList.add("active");
+            loginToggle.classList.remove("active");
+            signupExtra.classList.remove("hidden");
+            authHint.textContent = "Already have an account? Switch to Login.";
+        });
+
+        qs("authSubmitBtn").addEventListener("click", () => {
+            const role = qs("roleSelect").value;
+            const name = (qs("nameInput").value || "").trim();
+            const email = (qs("emailInput").value || "").trim();
+
+            if (state.authMode === "signup" && name) {
+                if (role === "buyer") {
+                    state.profiles.buyer.name = name;
+                    state.profiles.buyer.email = email;
+                } else if (role === "seller") {
+                    state.profiles.seller.name = name;
+                    state.profiles.seller.email = email;
+                } else if (role === "delivery") {
+                    state.profiles.delivery.name = name;
+                    state.profiles.delivery.email = email;
+                } else if (role === "admin") {
+                    state.profiles.admin.name = name;
+                    state.profiles.admin.email = email;
+                }
+            }
+            setRole(role);
+        });
+
+        qs("skipAuthBtn").addEventListener("click", () => {
+            setRole("buyer");
+        });
+    }
+
+    // ---------- INIT ----------
+    function initEvents() {
+        // Landing / header
+        qs("getStartedBtn").addEventListener("click", () => showPage("authPage"));
+        qs("openAuthBtn").addEventListener("click", () => showPage("authPage"));
+        qs("continueAsGuestBtn").addEventListener("click", () => setRole("buyer"));
+
+        qs("goHomeBtn").addEventListener("click", () => {
+            if (state.currentRole === "guest") {
+                showPage("landingPage");
+            } else {
+                setRole(state.currentRole);
+            }
+        });
+
+        // Buyer filters
+        const searchInput = qs("searchInput");
+        if (searchInput) {
+            searchInput.addEventListener("input", e => {
+                state.searchQuery = e.target.value;
+                renderBuyer();
+            });
+        }
+
+        qs("clearFiltersBtn").addEventListener("click", () => {
+            state.searchQuery = "";
+            state.activeCategory = "All";
+            if (searchInput) searchInput.value = "";
+            renderBuyer();
+        });
+
+        // Buyer nav / tabs
+        qs("buyerNavShop").addEventListener("click", () => {
+            state.buyerTab = "shop";
+            renderBuyerTabs();
+        });
+        qs("buyerNavOrders").addEventListener("click", () => {
+            state.buyerTab = "orders";
+            renderBuyerTabs();
+        });
+        qs("buyerNavHistory").addEventListener("click", () => {
+            state.buyerTab = "history";
+            renderBuyerTabs();
+        });
+        qs("buyerTabShop").addEventListener("click", () => {
+            state.buyerTab = "shop";
+            renderBuyerTabs();
+        });
+        qs("buyerTabOrders").addEventListener("click", () => {
+            state.buyerTab = "orders";
+            renderBuyerTabs();
+        });
+
+        // Seller nav
+        qs("sellerNavProducts").addEventListener("click", () => {
+            state.sellerTab = "products";
+            renderSellerTabs();
+        });
+        qs("sellerNavOrders").addEventListener("click", () => {
+            state.sellerTab = "orders";
+            renderSellerTabs();
+        });
+        qs("sellerNavIncome").addEventListener("click", () => {
+            state.sellerTab = "income";
+            renderSellerTabs();
+        });
+
+        // Seller form
+        qs("saveProductBtn").addEventListener("click", saveProduct);
+        qs("resetProductFormBtn").addEventListener("click", resetProductForm);
+
+        // DP nav
+        qs("dpNavNew").addEventListener("click", () => {
+            state.dpTab = "new";
+            renderDpTabs();
+        });
+        qs("dpNavActive").addEventListener("click", () => {
+            state.dpTab = "active";
+            renderDpTabs();
+        });
+        qs("dpNavHistory").addEventListener("click", () => {
+            state.dpTab = "history";
+            renderDpTabs();
+        });
+
+        // Admin nav
+        qs("adminNavOverview").addEventListener("click", () => {
+            state.adminTab = "overview";
+            renderAdminTabs();
+        });
+        qs("adminNavProducts").addEventListener("click", () => {
+            state.adminTab = "products";
+            renderAdminTabs();
+        });
+        qs("adminNavOrders").addEventListener("click", () => {
+            state.adminTab = "orders";
+            renderAdminTabs();
+        });
+    }
+
+    function init() {
+        initAuth();
+        initEvents();
+        renderAll(); // initial
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
