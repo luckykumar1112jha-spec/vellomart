@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VelloMart - Seller</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg: #050816;
+            --bg-soft: #0f172a;
+            --primary: #22c55e;
+            --primary-soft: rgba(34, 197, 94, 0.15);
+            --accent: #38bdf8;
+            --text: #f9fafb;
+            --muted: #cbd5e1;
+            --danger: #f97373;
+            --radius-xl: 18px;
+            --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.65);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1f2937 0, #020617 45%, #000 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button { border: none; cursor: pointer; font: inherit; }
+        .hidden { display: none !important; }
+
+        .app-shell {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            backdrop-filter: blur(18px);
+            background: linear-gradient(to right, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.92));
+            border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 1rem;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-text-main {
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .brand-tagline {
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        .role-pill {
+            font-size: 0.75rem;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(15, 23, 42, 0.88);
+            display: inline-flex;
+            gap: 0.35rem;
+            align-items: center;
+        }
+
+        .role-pill span.dot {
+            width: 0.45rem;
+            height: 0.45rem;
+            border-radius: 999px;
+            background: var(--primary);
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+        }
+
+        .btn {
+            border-radius: 999px;
+            padding: 0.45rem 1rem;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: var(--text);
+            transition: all 0.18s ease-out;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #4ade80);
+            color: #022c22;
+            border: none;
+            box-shadow: 0 12px 30px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px) scale(1.01);
+            box-shadow: 0 16px 40px rgba(34, 197, 94, 0.55);
+        }
+
+        .btn-ghost {
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.55rem;
+            font-size: 0.7rem;
+            border-radius: 999px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border-color: rgba(148, 163, 184, 0.45);
+            color: var(--muted);
+        }
+
+        .btn-danger {
+            background: rgba(248, 113, 113, 0.12);
+            border-color: rgba(248, 113, 113, 0.65);
+            color: #fecaca;
+        }
+
+        main {
+            flex: 1;
+            padding: 1.25rem;
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 1.25rem;
+            margin-top: 0.5rem;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .sidebar {
+            background: rgba(15, 23, 42, 0.98);
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            padding: 1.1rem;
+            box-shadow: var(--shadow-soft);
+            position: sticky;
+            top: 76px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: static;
+            }
+        }
+
+        .sidebar-title {
+            font-size: 0.9rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .sidebar-nav button {
+            text-align: left;
+            font-size: 0.82rem;
+            padding: 0.4rem 0.7rem;
+            border-radius: 0.7rem;
+            background: transparent;
+            color: var(--muted);
+        }
+
+        .sidebar-nav button.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .content-card {
+            background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.12), transparent 55%);
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            padding: 1.1rem;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .content-header h2 {
+            font-size: 1.1rem;
+        }
+
+        .content-tagline {
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+            gap: 0.8rem;
+        }
+
+        @media (max-width: 900px) {
+            .two-column {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+        }
+
+        th, td {
+            padding: 0.3rem 0.4rem;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .small-inputs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.45rem;
+        }
+
+        @media (max-width: 600px) {
+            .small-inputs {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 0.7rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            margin-bottom: 0.25rem;
+            color: var(--muted);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.55rem 0.65rem;
+            border-radius: 0.75rem;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: var(--text);
+            font-size: 0.82rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.55);
+        }
+
+        .form-note {
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-top: 0.3rem;
+        }
+
+        .income-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 0.6rem;
+        }
+
+        @media (max-width: 700px) {
+            .income-summary {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .income-card {
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: 0.9rem;
+            padding: 0.5rem 0.6rem;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            font-size: 0.77rem;
+        }
+
+        .income-card strong {
+            font-size: 1rem;
+        }
+
+        .status-pill {
+            font-size: 0.7rem;
+            padding: 0.18rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+        }
+
+        .status-pending {
+            border-color: #facc15;
+            color: #facc15;
+        }
+
+        .status-accepted {
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+
+        .status-picked {
+            border-color: #22c55e;
+            color: #22c55e;
+        }
+
+        .status-delivered {
+            border-color: #4ade80;
+            color: #4ade80;
+        }
+
+        .status-cancelled {
+            border-color: #fecaca;
+            color: #fecaca;
+        }
+
+        .status-rejected {
+            border-color: #f97373;
+            color: #fecaca;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem 0.75rem 1.3rem;
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div style="width:28px;height:28px;border-radius:9px;border:1px solid rgba(148,163,184,0.6);display:flex;align-items:center;justify-content:center;font-size:0.75rem;background:radial-gradient(circle at 0 0,#22c55e,transparent 55%),#020617;">
+                    VM
+                </div>
+                <div>
+                    <div class="brand-text-main">VelloMart - Seller</div>
+                    <div class="brand-tagline">Manage products, orders & income</div>
+                </div>
+            </div>
+            <div class="role-pill">
+                <span class="dot"></span>
+                <div style="display:flex;flex-direction:column;">
+                    <span id="currentRoleLabel">Seller</span>
+                    <small id="currentUserLabel"></small>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="dashboard-layout">
+            <aside class="sidebar">
+                <h3 class="sidebar-title">Seller dashboard</h3>
+                <div class="sidebar-nav">
+                    <button id="sellerNavProducts" class="active">Products</button>
+                    <button id="sellerNavOrders">Orders</button>
+                    <button id="sellerNavIncome">Income</button>
+                </div>
+                <div class="sidebar-note">
+                    Manage inventory, process orders from buyers, and track income.
+                    All data syncs with other roles via localStorage.
+                </div>
+            </aside>
+
+            <div class="content-card">
+                <div class="content-header">
+                    <div>
+                        <h2 id="sellerHeaderTitle">Products</h2>
+                        <div class="content-tagline" id="sellerHeaderTagline">
+                            Inventory directly powers the Buyer storefront.
+                        </div>
+                    </div>
+                    <div style="font-size:0.75rem;color:var(--muted);text-align:right;">
+                        <div>Products: <span id="sellerProductCount">0</span></div>
+                        <div>Orders: <span id="sellerOrdersCount">0</span></div>
+                    </div>
+                </div>
+
+                <!-- Seller sections -->
+                <div id="sellerProductsSection">
+                    <div class="two-column">
+                        <div>
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Qty label</th>
+                                    <th>Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody id="sellerProductsTable"></tbody>
+                            </table>
+                        </div>
+                        <div>
+                            <h3 style="font-size:0.9rem;margin-bottom:0.5rem;" id="sellerFormTitle">
+                                Add new product
+                            </h3>
+                            <div class="form-group">
+                                <label for="sellerTitle">Product title</label>
+                                <input id="sellerTitle" type="text" placeholder="Amul Taaza Milk 1L">
+                            </div>
+                            <div class="small-inputs">
+                                <div class="form-group">
+                                    <label for="sellerCategory">Category</label>
+                                    <input id="sellerCategory" type="text" placeholder="Dairy">
+                                </div>
+                                <div class="form-group">
+                                    <label for="sellerPrice">Price (₹)</label>
+                                    <input id="sellerPrice" type="number" placeholder="65">
+                                </div>
+                            </div>
+                            <div class="small-inputs">
+                                <div class="form-group">
+                                    <label for="sellerQtyLabel">Quantity label</label>
+                                    <input id="sellerQtyLabel" type="text" placeholder="1L pack">
+                                </div>
+                                <div class="form-group">
+                                    <label for="sellerTagline">Tagline (optional)</label>
+                                    <input id="sellerTagline" type="text" placeholder="Fresh & tasty">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" style="width:100%;margin-top:0.6rem" id="saveProductBtn">
+                                Save product
+                            </button>
+                            <button class="btn btn-outline" style="width:100%;margin-top:0.3rem" id="resetProductFormBtn">
+                                Cancel edit / Reset
+                            </button>
+                            <div class="form-note">
+                                Tip: Add products and check the Buyer tab. They'll appear automatically.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sellerOrdersSection" class="hidden">
+                    <h3 style="font-size:0.9rem;margin-bottom:0.4rem;">Incoming orders</h3>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="sellerOrdersTable"></tbody>
+                    </table>
+                    <div class="form-note" style="margin-top:0.5rem;">
+                        • Mark orders "Ready for pickup" after packing. <br>
+                        • You can cancel if not yet picked or delivered.
+                    </div>
+                </div>
+
+                <div id="sellerIncomeSection" class="hidden">
+                    <h3 style="font-size:0.9rem;margin-bottom:0.4rem;">Income overview</h3>
+                    <div class="income-summary">
+                        <div class="income-card">
+                            Today income<br>
+                            <strong>₹<span id="sellerIncomeToday">0</span></strong>
+                        </div>
+                        <div class="income-card">
+                            This month income<br>
+                            <strong>₹<span id="sellerIncomeMonth">0</span></strong>
+                        </div>
+                        <div class="income-card">
+                            All time income<br>
+                            <strong>₹<span id="sellerIncomeTotal">0</span></strong>
+                        </div>
+                    </div>
+                    <div style="max-height:260px;overflow:auto;border-radius:0.9rem;border:1px solid rgba(148,163,184,0.3);">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                            </tr>
+                            </thead>
+                            <tbody id="sellerIncomeTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        VelloMart Seller Interface · Data syncs with Buyer, Delivery Partner & Admin via localStorage
+    </footer>
+</div>
+
+<script>
+    // ---------- LOCAL STORAGE KEYS ----------
+    const STORAGE_KEYS = {
+        PRODUCTS: 'vellomart_products',
+        ORDERS: 'vellomart_orders',
+        LAST_ORDER_ID: 'vellomart_last_order_id',
+        SELLER_ID: 'vellomart_seller_id'
+    };
+
+    // ---------- INITIAL DATA ----------
+    const DEFAULT_PRODUCTS = [
+        { id: 1, title: "Amul Taaza Toned Milk", category: "Dairy", price: 65, qtyLabel: "1L pack", tagline: "Fresh & tasty" },
+        { id: 2, title: "Aashirvaad Atta", category: "Atta, Rice & Dal", price: 295, qtyLabel: "5kg pack", tagline: "Soft rotis" },
+        { id: 3, title: "Lay's Magic Masala", category: "Snacks", price: 20, qtyLabel: "52g pack", tagline: "Spicy & crunchy" },
+        { id: 4, title: "Coca Cola", category: "Drinks & Juices", price: 40, qtyLabel: "750ml bottle", tagline: "Chilled & refreshing" },
+        { id: 5, title: "Parle-G Biscuits", category: "Biscuits & Cookies", price: 10, qtyLabel: "80g pack", tagline: "Classic taste" }
+    ];
+
+    const SELLER_ID = 101;
+
+    // ---------- STATE ----------
+    const state = {
+        sellerId: SELLER_ID,
+        products: [],
+        orders: [],
+        currentTab: "products", // 'products' | 'orders' | 'income'
+        editProductId: null,
+        nextProductId: 6
+    };
+
+    // ---------- LOCAL STORAGE HELPERS ----------
+    function loadFromStorage(key, defaultValue) {
+        try {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultValue;
+        } catch {
+            return defaultValue;
+        }
+    }
+
+    function saveToStorage(key, data) {
+        try {
+            localStorage.setItem(key, JSON.stringify(data));
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    function initializeStorage() {
+        // Load or initialize products
+        const storedProducts = loadFromStorage(STORAGE_KEYS.PRODUCTS, DEFAULT_PRODUCTS);
+        state.products = storedProducts;
+        
+        // Load orders
+        state.orders = loadFromStorage(STORAGE_KEYS.ORDERS, []);
+        
+        // Find max product ID
+        if (state.products.length > 0) {
+            state.nextProductId = Math.max(...state.products.map(p => p.id)) + 1;
+        }
+        
+        // Set seller ID in storage
+        saveToStorage(STORAGE_KEYS.SELLER_ID, state.sellerId);
+    }
+
+    function saveProducts() {
+        saveToStorage(STORAGE_KEYS.PRODUCTS, state.products);
+    }
+
+    function saveOrders() {
+        saveToStorage(STORAGE_KEYS.ORDERS, state.orders);
+    }
+
+    // ---------- UTILITIES ----------
+    function qs(id) {
+        return document.getElementById(id);
+    }
+
+    function formatStatus(status) {
+        const map = {
+            pending_accept: "Waiting for partner",
+            accepted: "Accepted",
+            ready_for_pickup: "Ready for pickup",
+            picked: "Picked",
+            delivered: "Delivered",
+            cancelled_by_buyer: "Cancelled by buyer",
+            seller_cancelled: "Cancelled by seller",
+            rejected: "Rejected by partner"
+        };
+        return map[status] || status;
+    }
+
+    function statusClass(status) {
+        if (status === "pending_accept") return "status-pending";
+        if (status === "accepted" || status === "ready_for_pickup") return "status-accepted";
+        if (status === "picked") return "status-picked";
+        if (status === "delivered") return "status-delivered";
+        if (status === "cancelled_by_buyer" || status === "seller_cancelled") return "status-cancelled";
+        if (status === "rejected") return "status-rejected";
+        return "";
+    }
+
+    function formatDateTime(d) {
+        if (!d) return "-";
+        if (!(d instanceof Date)) d = new Date(d);
+        return d.toLocaleString(undefined, { hour12: false });
+    }
+
+    function isSameDay(d1, d2) {
+        return d1.getFullYear() === d2.getFullYear() &&
+            d1.getMonth() === d2.getMonth() &&
+            d1.getDate() === d2.getDate();
+    }
+
+    function isSameMonth(d1, d2) {
+        return d1.getFullYear() === d2.getFullYear() &&
+            d1.getMonth() === d2.getMonth();
+    }
+
+    function getBuyerName(id) {
+        return `Buyer #${id}`;
+    }
+
+    // ---------- PRODUCT FUNCTIONS ----------
+    function startEditProduct(id) {
+        const prod = state.products.find(p => p.id === id);
+        if (!prod) return;
+        state.editProductId = id;
+        qs("sellerFormTitle").textContent = "Edit product";
+        qs("sellerTitle").value = prod.title;
+        qs("sellerCategory").value = prod.category;
+        qs("sellerPrice").value = prod.price;
+        qs("sellerQtyLabel").value = prod.qtyLabel || "";
+        qs("sellerTagline").value = prod.tagline || "";
+    }
+
+    function resetProductForm() {
+        state.editProductId = null;
+        qs("sellerFormTitle").textContent = "Add new product";
+        qs("sellerTitle").value = "";
+        qs("sellerCategory").value = "";
+        qs("sellerPrice").value = "";
+        qs("sellerQtyLabel").value = "";
+        qs("sellerTagline").value = "";
+    }
+
+    function saveProduct() {
+        const title = qs("sellerTitle").value.trim();
+        const category = qs("sellerCategory").value.trim() || "Others";
+        const price = parseFloat(qs("sellerPrice").value) || 0;
+        const qtyLabel = qs("sellerQtyLabel").value.trim();
+        const tagline = qs("sellerTagline").value.trim();
+
+        if (!title || price <= 0) {
+            alert("Please enter at least a title and a valid price.");
+            return;
+        }
+
+        if (state.editProductId) {
+            const prod = state.products.find(p => p.id === state.editProductId);
+            if (prod) {
+                prod.title = title;
+                prod.category = category;
+                prod.price = price;
+                prod.qtyLabel = qtyLabel;
+                prod.tagline = tagline;
+            }
+        } else {
+            state.products.push({
+                id: state.nextProductId++,
+                title,
+                category,
+                price,
+                qtyLabel,
+                tagline
+            });
+        }
+
+        saveProducts();
+        resetProductForm();
+        renderAll();
+    }
+
+    function deleteProduct(id) {
+        if (!confirm("Delete this product?")) return;
+        state.products = state.products.filter(p => p.id !== id);
+        saveProducts();
+        renderAll();
+    }
+
+    // ---------- ORDER FUNCTIONS ----------
+    function sellerCanCancel(order) {
+        return !["delivered", "picked", "seller_cancelled"].includes(order.status);
+    }
+
+    function sellerCanMarkReady(order) {
+        return order.status === "accepted";
+    }
+
+    function sellerMarkReady(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        order.status = "ready_for_pickup";
+        order.updatedAt = new Date();
+        saveOrders();
+        renderAll();
+    }
+
+    function sellerCancelOrder(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!sellerCanCancel(order)) {
+            alert("This order can no longer be cancelled.");
+            return;
+        }
+        if (!confirm("Cancel this order for the customer?")) return;
+        order.status = "seller_cancelled";
+        order.updatedAt = new Date();
+        order.cancelledReason = "Cancelled by seller";
+        saveOrders();
+        renderAll();
+    }
+
+    // ---------- RENDER FUNCTIONS ----------
+    function renderProducts() {
+        const tableBody = qs("sellerProductsTable");
+        if (!tableBody) return;
+        tableBody.innerHTML = "";
+
+        state.products.forEach(prod => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${prod.title}</td>
+                <td>${prod.category}</td>
+                <td>₹${prod.price}</td>
+                <td>${prod.qtyLabel || ""}</td>
+                <td>
+                    <div style="display:flex;gap:0.3rem;">
+                        <button class="btn btn-outline btn-sm">Edit</button>
+                        <button class="btn btn-danger btn-sm">Delete</button>
+                    </div>
+                </td>
+            `;
+            const [editBtn, deleteBtn] = tr.querySelectorAll("button");
+            editBtn.addEventListener("click", () => startEditProduct(prod.id));
+            deleteBtn.addEventListener("click", () => deleteProduct(prod.id));
+            tableBody.appendChild(tr);
+        });
+
+        qs("sellerProductCount").textContent = state.products.length;
+    }
+
+    function renderOrders() {
+        const tbody = qs("sellerOrdersTable");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        const sellerOrders = state.orders.filter(o => o.sellerId === state.sellerId);
+        qs("sellerOrdersCount").textContent = sellerOrders.length;
+
+        sellerOrders.forEach(order => {
+            const tr = document.createElement("tr");
+            const statusLabel = formatStatus(order.status);
+            const buyerName = getBuyerName(order.buyerId);
+            const stClass = statusClass(order.status);
+            const total = order.totalAmount;
+
+            tr.innerHTML = `
+                <td>#${order.id}</td>
+                <td>${buyerName} (ID ${order.buyerId})</td>
+                <td><span class="status-pill ${stClass}">${statusLabel}</span></td>
+                <td>₹${total.toFixed(0)}</td>
+                <td></td>
+            `;
+            const actionsTd = tr.querySelector("td:last-child");
+            const actionsDiv = document.createElement("div");
+            actionsDiv.style.display = "flex";
+            actionsDiv.style.gap = "0.3rem";
+
+            if (sellerCanMarkReady(order)) {
+                const readyBtn = document.createElement("button");
+                readyBtn.className = "btn btn-outline btn-sm";
+                readyBtn.textContent = "Ready for pickup";
+                readyBtn.addEventListener("click", () => sellerMarkReady(order.id));
+                actionsDiv.appendChild(readyBtn);
+            }
+
+            if (sellerCanCancel(order)) {
+                const cancelBtn = document.createElement("button");
+                cancelBtn.className = "btn btn-danger btn-sm";
+                cancelBtn.textContent = "Cancel";
+                cancelBtn.addEventListener("click", () => sellerCancelOrder(order.id));
+                actionsDiv.appendChild(cancelBtn);
+            }
+
+            if (!actionsDiv.children.length) {
+                actionsDiv.textContent = "-";
+            }
+
+            actionsTd.appendChild(actionsDiv);
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderIncome() {
+        const todayEl = qs("sellerIncomeToday");
+        const monthEl = qs("sellerIncomeMonth");
+        const totalEl = qs("sellerIncomeTotal");
+        const tbody = qs("sellerIncomeTable");
+        if (!todayEl || !tbody) return;
+
+        const now = new Date();
+        const sellerOrders = state.orders.filter(o => o.sellerId === state.sellerId && o.status === "delivered");
+
+        let totalToday = 0;
+        let totalMonth = 0;
+        let total = 0;
+
+        sellerOrders.forEach(order => {
+            const baseDate = order.deliveredAt ? new Date(order.deliveredAt) : new Date(order.createdAt);
+            total += order.totalAmount;
+            if (isSameDay(baseDate, now)) totalToday += order.totalAmount;
+            if (isSameMonth(baseDate, now)) totalMonth += order.totalAmount;
+        });
+
+        todayEl.textContent = totalToday.toFixed(0);
+        monthEl.textContent = totalMonth.toFixed(0);
+        totalEl.textContent = total.toFixed(0);
+
+        tbody.innerHTML = "";
+        sellerOrders.forEach(order => {
+            const tr = document.createElement("tr");
+            const buyerName = getBuyerName(order.buyerId);
+            tr.innerHTML = `
+                <td>#${order.id}</td>
+                <td>${formatDateTime(order.deliveredAt || order.updatedAt)}</td>
+                <td>${buyerName}</td>
+                <td>${formatStatus(order.status)}</td>
+                <td>₹${order.totalAmount.toFixed(0)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderTabs() {
+        const productsSection = qs("sellerProductsSection");
+        const ordersSection = qs("sellerOrdersSection");
+        const incomeSection = qs("sellerIncomeSection");
+        const headerTitle = qs("sellerHeaderTitle");
+        const headerTag = qs("sellerHeaderTagline");
+
+        const navProducts = qs("sellerNavProducts");
+        const navOrders = qs("sellerNavOrders");
+        const navIncome = qs("sellerNavIncome");
+
+        [navProducts, navOrders, navIncome].forEach(btn => btn.classList.remove("active"));
+        productsSection.classList.add("hidden");
+        ordersSection.classList.add("hidden");
+        incomeSection.classList.add("hidden");
+
+        if (state.currentTab === "products") {
+            productsSection.classList.remove("hidden");
+            navProducts.classList.add("active");
+            headerTitle.textContent = "Products";
+            headerTag.textContent = "Inventory directly powers the Buyer storefront.";
+        } else if (state.currentTab === "orders") {
+            ordersSection.classList.remove("hidden");
+            navOrders.classList.add("active");
+            headerTitle.textContent = "Orders";
+            headerTag.textContent = "Incoming orders from buyers, with status actions.";
+        } else {
+            incomeSection.classList.remove("hidden");
+            navIncome.classList.add("active");
+            headerTitle.textContent = "Income";
+            headerTag.textContent = "Income summary from delivered orders.";
+        }
+    }
+
+    function renderAll() {
+        renderProducts();
+        renderOrders();
+        renderIncome();
+        renderTabs();
+        
+        // Update user label
+        const userLabel = qs("currentUserLabel");
+        if (userLabel) {
+            userLabel.textContent = `Seller #${state.sellerId}`;
+        }
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    function initEvents() {
+        // Navigation
+        qs("sellerNavProducts")?.addEventListener("click", () => {
+            state.currentTab = "products";
+            renderAll();
+        });
+        
+        qs("sellerNavOrders")?.addEventListener("click", () => {
+            state.currentTab = "orders";
+            renderAll();
+        });
+        
+        qs("sellerNavIncome")?.addEventListener("click", () => {
+            state.currentTab = "income";
+            renderAll();
+        });
+
+        // Product form
+        qs("saveProductBtn")?.addEventListener("click", saveProduct);
+        qs("resetProductFormBtn")?.addEventListener("click", resetProductForm);
+    }
+
+    // ---------- POLLING FOR UPDATES ----------
+    function checkForUpdates() {
+        try {
+            // Check if orders have been updated
+            const storedOrders = loadFromStorage(STORAGE_KEYS.ORDERS, []);
+            const ordersChanged = JSON.stringify(storedOrders) !== JSON.stringify(state.orders);
+            
+            if (ordersChanged) {
+                console.log("Orders updated in localStorage, refreshing...");
+                state.orders = storedOrders;
+                renderAll();
+            }
+        } catch (error) {
+            console.error("Error checking for updates:", error);
+        }
+    }
+
+    // ---------- INITIALIZATION ----------
+    function init() {
+        initializeStorage();
+        initEvents();
+        renderAll();
+        
+        // Set up polling for localStorage updates
+        setInterval(checkForUpdates, 2000);
+        
+        // Also check when window gains focus
+        window.addEventListener('focus', checkForUpdates);
+        
+        // Listen for storage events from other tabs
+        window.addEventListener('storage', (event) => {
+            if (event.key === STORAGE_KEYS.ORDERS) {
+                checkForUpdates();
+            }
+        });
+    }
+
+    // Start the application
+    document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

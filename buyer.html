@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VelloMart - Buyer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg: #050816;
+            --bg-soft: #0f172a;
+            --primary: #22c55e;
+            --primary-soft: rgba(34, 197, 94, 0.15);
+            --accent: #38bdf8;
+            --text: #f9fafb;
+            --muted: #cbd5e1;
+            --danger: #f97373;
+            --radius-xl: 18px;
+            --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.65);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1f2937 0, #020617 45%, #000 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button { border: none; cursor: pointer; font: inherit; }
+        .hidden { display: none !important; }
+
+        .app-shell {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            backdrop-filter: blur(18px);
+            background: linear-gradient(to right, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.92));
+            border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 1rem;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-text-main {
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .brand-tagline {
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        .role-pill {
+            font-size: 0.75rem;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(15, 23, 42, 0.88);
+            display: inline-flex;
+            gap: 0.35rem;
+            align-items: center;
+        }
+
+        .role-pill span.dot {
+            width: 0.45rem;
+            height: 0.45rem;
+            border-radius: 999px;
+            background: var(--primary);
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+        }
+
+        .btn {
+            border-radius: 999px;
+            padding: 0.45rem 1rem;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: var(--text);
+            transition: all 0.18s ease-out;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #4ade80);
+            color: #022c22;
+            border: none;
+            box-shadow: 0 12px 30px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px) scale(1.01);
+            box-shadow: 0 16px 40px rgba(34, 197, 94, 0.55);
+        }
+
+        .btn-ghost {
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.55rem;
+            font-size: 0.7rem;
+            border-radius: 999px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border-color: rgba(148, 163, 184, 0.45);
+            color: var(--muted);
+        }
+
+        main {
+            flex: 1;
+            padding: 1.25rem;
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 1.25rem;
+            margin-top: 0.5rem;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .sidebar {
+            background: rgba(15, 23, 42, 0.98);
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            padding: 1.1rem;
+            box-shadow: var(--shadow-soft);
+            position: sticky;
+            top: 76px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: static;
+            }
+        }
+
+        .sidebar-title {
+            font-size: 0.9rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .sidebar-nav button {
+            text-align: left;
+            font-size: 0.82rem;
+            padding: 0.4rem 0.7rem;
+            border-radius: 0.7rem;
+            background: transparent;
+            color: var(--muted);
+        }
+
+        .sidebar-nav button.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .content-card {
+            background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.12), transparent 55%);
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            padding: 1.1rem;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .content-header h2 {
+            font-size: 1.1rem;
+        }
+
+        .content-tagline {
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+
+        .buyer-top {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .search-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 999px;
+            padding: 0.3rem 0.75rem;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            padding: 0.15rem 0.35rem;
+            font-size: 0.8rem;
+            color: var(--text);
+            width: 100%;
+        }
+
+        .search-box input:focus {
+            box-shadow: none;
+            outline: none;
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 0.4rem;
+            overflow-x: auto;
+            padding-bottom: 0.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .chip {
+            flex-shrink: 0;
+            font-size: 0.75rem;
+            padding: 0.28rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: rgba(15, 23, 42, 0.85);
+            cursor: pointer;
+        }
+
+        .chip.active {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .product-card {
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: 1rem;
+            padding: 0.6rem;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            font-size: 0.8rem;
+        }
+
+        .product-img {
+            height: 90px;
+            border-radius: 0.9rem;
+            background: radial-gradient(circle at top, rgba(34, 197, 94, 0.33), rgba(15, 23, 42, 1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: rgba(15, 23, 42, 0.15);
+            margin-bottom: 0.2rem;
+        }
+
+        .product-title {
+            font-size: 0.86rem;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .price {
+            font-weight: 600;
+        }
+
+        .qty {
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        .cart-summary {
+            margin-top: 0.8rem;
+            border-top: 1px dashed rgba(148, 163, 184, 0.4);
+            padding-top: 0.5rem;
+            font-size: 0.78rem;
+        }
+
+        .cart-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 0.5rem;
+        }
+
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .order-card {
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: 1rem;
+            padding: 0.7rem;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            font-size: 0.78rem;
+        }
+
+        .order-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.35rem;
+            gap: 0.4rem;
+        }
+
+        .status-pill {
+            font-size: 0.7rem;
+            padding: 0.18rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+        }
+
+        .status-pending {
+            border-color: #facc15;
+            color: #facc15;
+        }
+
+        .status-accepted {
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+
+        .status-picked {
+            border-color: #22c55e;
+            color: #22c55e;
+        }
+
+        .status-delivered {
+            border-color: #4ade80;
+            color: #4ade80;
+        }
+
+        .status-cancelled {
+            border-color: #fecaca;
+            color: #fecaca;
+        }
+
+        .status-rejected {
+            border-color: #f97373;
+            color: #fecaca;
+        }
+
+        .order-meta-line {
+            font-size: 0.74rem;
+            color: var(--muted);
+        }
+
+        .order-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.3rem;
+        }
+
+        .qty-stepper {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: rgba(15, 23, 42, 0.98);
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            padding: 0.12rem 0.4rem;
+        }
+
+        .stepper-btn {
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--text);
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .stepper-qty {
+            min-width: 14px;
+            text-align: center;
+            font-size: 0.75rem;
+        }
+
+        .stepper-add-btn {
+            width: 32px;
+            height: 28px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            padding: 0;
+        }
+
+        .mini-pill {
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            color: var(--muted);
+        }
+
+        .pill-tabs-inline {
+            display: inline-flex;
+            padding: 0.18rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(15, 23, 42, 0.85);
+            margin-bottom: 0.75rem;
+        }
+
+        .pill-tabs-inline button {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.9rem;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted);
+        }
+
+        .pill-tabs-inline button.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem 0.75rem 1.3rem;
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div style="width:28px;height:28px;border-radius:9px;border:1px solid rgba(148,163,184,0.6);display:flex;align-items:center;justify-content:center;font-size:0.75rem;background:radial-gradient(circle at 0 0,#22c55e,transparent 55%),#020617;">
+                    VM
+                </div>
+                <div>
+                    <div class="brand-text-main">VelloMart - Buyer</div>
+                    <div class="brand-tagline">Shop groceries in minutes</div>
+                </div>
+            </div>
+            <div class="role-pill">
+                <span class="dot"></span>
+                <div style="display:flex;flex-direction:column;">
+                    <span id="currentRoleLabel">Buyer</span>
+                    <small id="currentUserLabel"></small>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="dashboard-layout">
+            <aside class="sidebar">
+                <h3 class="sidebar-title">Buyer navigation</h3>
+                <div class="sidebar-nav">
+                    <button id="buyerNavShop" class="active">Shop</button>
+                    <button id="buyerNavOrders">My orders</button>
+                    <button id="buyerNavHistory">Order history</button>
+                </div>
+                <div class="sidebar-note">
+                    Shopping cart and orders sync automatically with other roles via localStorage.
+                </div>
+            </aside>
+
+            <div class="content-card">
+                <div class="content-header">
+                    <div>
+                        <h2 id="buyerHeaderTitle">Shop groceries in minutes</h2>
+                        <div class="content-tagline" id="buyerHeaderTagline">
+                            Search, filter by category, add to cart, and place orders.
+                        </div>
+                    </div>
+                    <div style="font-size:0.75rem;color:var(--muted);text-align:right;">
+                        <div>Cart items: <span id="cartCount">0</span></div>
+                        <div>Total: ₹<span id="cartTotal">0</span></div>
+                        <div id="buyerExistingTag" class="mini-pill hidden">Existing customer</div>
+                    </div>
+                </div>
+
+                <div class="pill-tabs-inline">
+                    <button id="buyerTabShop" class="active">Shop</button>
+                    <button id="buyerTabOrders">My orders</button>
+                </div>
+
+                <!-- SHOP SECTION -->
+                <div id="buyerShopSection">
+                    <div class="buyer-top">
+                        <div class="search-box">
+                            <span style="font-size:0.8rem;opacity:0.65;">🔍</span>
+                            <input type="text" id="searchInput" placeholder="Search for milk, rice, snacks..." />
+                        </div>
+                        <button class="btn-ghost btn-sm" id="clearFiltersBtn">Clear filters</button>
+                    </div>
+
+                    <div class="chip-row" id="categoryChips">
+                        <!-- populated by JS -->
+                    </div>
+
+                    <div class="product-grid" id="productGrid">
+                        <!-- populated by JS -->
+                    </div>
+
+                    <div class="cart-summary" id="cartSummary">
+                        <!-- populated by JS -->
+                    </div>
+                </div>
+
+                <!-- ORDERS SECTION -->
+                <div id="buyerOrdersSection" class="hidden">
+                    <h3 style="font-size:0.9rem;margin-bottom:0.5rem;">My orders</h3>
+                    <div id="buyerOrdersList" class="order-list"></div>
+                </div>
+
+                <!-- ORDER HISTORY SECTION -->
+                <div id="buyerHistorySection" class="hidden">
+                    <h3 style="font-size:0.9rem;margin-bottom:0.5rem;">Order history</h3>
+                    <div id="buyerHistoryList" class="order-list"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        VelloMart Buyer Interface · Data syncs with Seller, Delivery Partner & Admin via localStorage
+    </footer>
+</div>
+
+<script>
+    // ---------- LOCAL STORAGE KEYS ----------
+    const STORAGE_KEYS = {
+        PRODUCTS: 'vellomart_products',
+        ORDERS: 'vellomart_orders',
+        CART: 'vellomart_cart_buyer',
+        BUYER_ID: 'vellomart_buyer_id',
+        LAST_ORDER_ID: 'vellomart_last_order_id'
+    };
+
+    // ---------- INITIAL DATA ----------
+    const DEFAULT_PRODUCTS = [
+        { id: 1, title: "Amul Taaza Toned Milk", category: "Dairy", price: 65, qtyLabel: "1L pack", tagline: "Fresh & tasty" },
+        { id: 2, title: "Aashirvaad Atta", category: "Atta, Rice & Dal", price: 295, qtyLabel: "5kg pack", tagline: "Soft rotis" },
+        { id: 3, title: "Lay's Magic Masala", category: "Snacks", price: 20, qtyLabel: "52g pack", tagline: "Spicy & crunchy" },
+        { id: 4, title: "Coca Cola", category: "Drinks & Juices", price: 40, qtyLabel: "750ml bottle", tagline: "Chilled & refreshing" },
+        { id: 5, title: "Parle-G Biscuits", category: "Biscuits & Cookies", price: 10, qtyLabel: "80g pack", tagline: "Classic taste" }
+    ];
+
+    const DELIVERY_FEE = 20;
+    const BUYER_ID = 1;
+
+    // ---------- STATE ----------
+    const state = {
+        buyerId: BUYER_ID,
+        products: [],
+        cart: [],
+        orders: [],
+        activeCategory: "All",
+        searchQuery: "",
+        currentTab: "shop", // 'shop' | 'orders' | 'history'
+        nextOrderId: 1001
+    };
+
+    // ---------- LOCAL STORAGE HELPERS ----------
+    function loadFromStorage(key, defaultValue) {
+        try {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultValue;
+        } catch {
+            return defaultValue;
+        }
+    }
+
+    function saveToStorage(key, data) {
+        try {
+            localStorage.setItem(key, JSON.stringify(data));
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    function initializeStorage() {
+        // Load or initialize products
+        const storedProducts = loadFromStorage(STORAGE_KEYS.PRODUCTS, DEFAULT_PRODUCTS);
+        state.products = storedProducts;
+        
+        // Load or initialize orders
+        state.orders = loadFromStorage(STORAGE_KEYS.ORDERS, []);
+        
+        // Load cart for this buyer
+        const allCarts = loadFromStorage(STORAGE_KEYS.CART, {});
+        state.cart = allCarts[state.buyerId] || [];
+        
+        // Load next order ID
+        state.nextOrderId = loadFromStorage(STORAGE_KEYS.LAST_ORDER_ID, 1001);
+        
+        // Set buyer ID in storage if not present
+        saveToStorage(STORAGE_KEYS.BUYER_ID, state.buyerId);
+    }
+
+    function saveProducts() {
+        saveToStorage(STORAGE_KEYS.PRODUCTS, state.products);
+    }
+
+    function saveOrders() {
+        saveToStorage(STORAGE_KEYS.ORDERS, state.orders);
+        saveToStorage(STORAGE_KEYS.LAST_ORDER_ID, state.nextOrderId);
+    }
+
+    function saveCart() {
+        const allCarts = loadFromStorage(STORAGE_KEYS.CART, {});
+        allCarts[state.buyerId] = state.cart;
+        saveToStorage(STORAGE_KEYS.CART, allCarts);
+    }
+
+    // ---------- UTILITIES ----------
+    function qs(id) {
+        return document.getElementById(id);
+    }
+
+    function formatStatus(status) {
+        const map = {
+            pending_accept: "Waiting for partner",
+            accepted: "Accepted",
+            ready_for_pickup: "Ready for pickup",
+            picked: "Picked",
+            delivered: "Delivered",
+            cancelled_by_buyer: "Cancelled by buyer",
+            seller_cancelled: "Cancelled by seller",
+            rejected: "Rejected by partner"
+        };
+        return map[status] || status;
+    }
+
+    function statusClass(status) {
+        if (status === "pending_accept") return "status-pending";
+        if (status === "accepted" || status === "ready_for_pickup") return "status-accepted";
+        if (status === "picked") return "status-picked";
+        if (status === "delivered") return "status-delivered";
+        if (status === "cancelled_by_buyer" || status === "seller_cancelled") return "status-cancelled";
+        if (status === "rejected") return "status-rejected";
+        return "";
+    }
+
+    function formatDateTime(d) {
+        if (!d) return "-";
+        if (!(d instanceof Date)) d = new Date(d);
+        return d.toLocaleString(undefined, { hour12: false });
+    }
+
+    function getSellerName(id) {
+        return `Seller #${id}`;
+    }
+
+    function getDpName(id) {
+        if (!id) return "-";
+        return `Partner #${id}`;
+    }
+
+    // ---------- CART FUNCTIONS ----------
+    function getCartQty(productId) {
+        const item = state.cart.find(c => c.productId === productId);
+        return item ? item.qty : 0;
+    }
+
+    function addToCart(productId) {
+        const existing = state.cart.find(c => c.productId === productId);
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            state.cart.push({ productId, qty: 1 });
+        }
+        saveCart();
+        renderCart();
+    }
+
+    function removeFromCart(productId) {
+        const idx = state.cart.findIndex(c => c.productId === productId);
+        if (idx === -1) return;
+        state.cart[idx].qty -= 1;
+        if (state.cart[idx].qty <= 0) {
+            state.cart.splice(idx, 1);
+        }
+        saveCart();
+        renderCart();
+    }
+
+    // ---------- ORDER FUNCTIONS ----------
+    function placeOrder() {
+        if (state.cart.length === 0) {
+            alert("Your cart is empty.");
+            return;
+        }
+
+        let total = 0;
+        const items = state.cart.map(ci => {
+            const prod = state.products.find(p => p.id === ci.productId);
+            const price = prod ? prod.price : 0;
+            total += price * ci.qty;
+            return {
+                productId: ci.productId,
+                title: prod ? prod.title : "Unknown",
+                qty: ci.qty,
+                price
+            };
+        });
+
+        const now = new Date();
+        const order = {
+            id: state.nextOrderId++,
+            buyerId: state.buyerId,
+            sellerId: 101, // Default seller ID
+            deliveryPartnerId: null,
+            status: "pending_accept",
+            items,
+            totalAmount: total,
+            deliveryFee: DELIVERY_FEE,
+            createdAt: now,
+            updatedAt: now,
+            deliveredAt: null,
+            cancelledReason: null
+        };
+
+        state.orders.unshift(order);
+        state.cart = [];
+        
+        saveOrders();
+        saveCart();
+        renderAll();
+        alert(`Order placed! Your order ID is #${order.id}`);
+    }
+
+    function buyerCanCancel(order) {
+        return ["pending_accept", "accepted", "ready_for_pickup"].includes(order.status);
+    }
+
+    function cancelOrderByBuyer(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!buyerCanCancel(order)) {
+            alert("This order can no longer be cancelled.");
+            return;
+        }
+        if (!confirm("Cancel this order?")) return;
+        order.status = "cancelled_by_buyer";
+        order.updatedAt = new Date();
+        order.cancelledReason = "Cancelled by buyer";
+        saveOrders();
+        renderAll();
+    }
+
+    // ---------- RENDER FUNCTIONS ----------
+    function getCategories() {
+        const cats = new Set(state.products.map(p => p.category));
+        return ["All", ...cats];
+    }
+
+    function filteredProducts() {
+        return state.products.filter(p => {
+            const matchCat = state.activeCategory === "All" || p.category === state.activeCategory;
+            const q = state.searchQuery.trim().toLowerCase();
+            const matchSearch = !q ||
+                p.title.toLowerCase().includes(q) ||
+                p.category.toLowerCase().includes(q);
+            return matchCat && matchSearch;
+        });
+    }
+
+    function renderCart() {
+        const cartCountEl = qs("cartCount");
+        const cartTotalEl = qs("cartTotal");
+        const cartSummary = qs("cartSummary");
+
+        let count = 0;
+        let total = 0;
+        state.cart.forEach(item => {
+            const prod = state.products.find(p => p.id === item.productId);
+            if (prod) {
+                count += item.qty;
+                total += item.qty * prod.price;
+            }
+        });
+
+        cartCountEl.textContent = count;
+        cartTotalEl.textContent = total.toFixed(0);
+
+        if (count === 0) {
+            cartSummary.innerHTML = `<div style="font-size:0.75rem;color:var(--muted);">Your cart is empty. Add a few items to see them here.</div>`;
+            return;
+        }
+
+        const lines = state.cart.map(item => {
+            const prod = state.products.find(p => p.id === item.productId);
+            if (!prod) return "";
+            return `<div class="cart-line">
+                        <span>${prod.title} × ${item.qty}</span>
+                        <span>₹${(item.qty * prod.price).toFixed(0)}</span>
+                    </div>`;
+        }).join("");
+
+        cartSummary.innerHTML = `
+            <div style="font-size:0.8rem;margin-bottom:0.3rem;"><strong>Cart summary</strong></div>
+            ${lines}
+            <div class="cart-line" style="margin-top:0.3rem;font-weight:600;">
+                <span>Items total</span>
+                <span>₹${total.toFixed(0)}</span>
+            </div>
+            <div class="cart-line" style="font-size:0.7rem;color:var(--muted);">
+                <span>Delivery fee (fixed)</span>
+                <span>₹${DELIVERY_FEE}</span>
+            </div>
+            <div class="cart-line" style="margin-top:0.3rem;font-weight:600;">
+                <span>Order total</span>
+                <span>₹${(total + DELIVERY_FEE).toFixed(0)}</span>
+            </div>
+        `;
+
+        const actions = document.createElement("div");
+        actions.className = "cart-actions";
+        const placeBtn = document.createElement("button");
+        placeBtn.className = "btn btn-primary btn-sm";
+        placeBtn.textContent = "Place order";
+        placeBtn.addEventListener("click", placeOrder);
+        actions.appendChild(placeBtn);
+        cartSummary.appendChild(actions);
+    }
+
+    function renderProducts() {
+        const chipsContainer = qs("categoryChips");
+        const grid = qs("productGrid");
+        
+        if (!chipsContainer || !grid) return;
+
+        // Category chips
+        chipsContainer.innerHTML = "";
+        getCategories().forEach(cat => {
+            const btn = document.createElement("button");
+            btn.className = "chip" + (cat === state.activeCategory ? " active" : "");
+            btn.textContent = cat;
+            btn.addEventListener("click", () => {
+                state.activeCategory = cat;
+                renderProducts();
+            });
+            chipsContainer.appendChild(btn);
+        });
+
+        // Products grid
+        grid.innerHTML = "";
+        filteredProducts().forEach(prod => {
+            const qtyInCart = getCartQty(prod.id);
+
+            const card = document.createElement("div");
+            card.className = "product-card";
+            card.innerHTML = `
+                <div class="product-img">IMG</div>
+                <div class="product-title">${prod.title}</div>
+                <div class="qty">${prod.qtyLabel || ""}</div>
+                <div class="product-meta">
+                    <div>
+                        <div class="price">₹${prod.price}</div>
+                        <div class="qty" style="font-size:0.65rem;">${prod.category}</div>
+                    </div>
+                    <div class="stepper-wrapper">
+                        ${
+                            qtyInCart === 0
+                                ? `<button class="btn btn-primary btn-sm stepper-add-btn">+</button>`
+                                : `
+                                    <div class="qty-stepper">
+                                        <button class="stepper-btn stepper-minus">-</button>
+                                        <span class="stepper-qty">${qtyInCart}</span>
+                                        <button class="stepper-btn stepper-plus">+</button>
+                                    </div>
+                                  `
+                        }
+                    </div>
+                </div>
+            `;
+
+            const addBtn = card.querySelector(".stepper-add-btn");
+            if (addBtn) {
+                addBtn.addEventListener("click", () => {
+                    addToCart(prod.id);
+                    renderProducts();
+                });
+            }
+
+            const minusBtn = card.querySelector(".stepper-minus");
+            const plusBtn = card.querySelector(".stepper-plus");
+
+            if (minusBtn) {
+                minusBtn.addEventListener("click", () => {
+                    removeFromCart(prod.id);
+                    renderProducts();
+                });
+            }
+
+            if (plusBtn) {
+                plusBtn.addEventListener("click", () => {
+                    addToCart(prod.id);
+                    renderProducts();
+                });
+            }
+
+            grid.appendChild(card);
+        });
+    }
+
+    function renderBuyerOrders() {
+        const list = qs("buyerOrdersList");
+        if (!list) return;
+        list.innerHTML = "";
+
+        const activeStatuses = ["pending_accept", "accepted", "ready_for_pickup", "picked"];
+        const myOrders = state.orders.filter(o => o.buyerId === state.buyerId && activeStatuses.includes(o.status));
+
+        if (myOrders.length === 0) {
+            list.innerHTML = `<div style="font-size:0.75rem;color:var(--muted);">No active orders. Place an order or check Order history.</div>`;
+            return;
+        }
+
+        myOrders.forEach(order => {
+            const card = document.createElement("div");
+            card.className = "order-card";
+
+            const stClass = statusClass(order.status);
+            const statusLabel = formatStatus(order.status);
+            const sellerName = getSellerName(order.sellerId);
+            const dpName = order.deliveryPartnerId ? getDpName(order.deliveryPartnerId) : "Not assigned yet";
+            const itemsText = order.items.map(i => `${i.title} × ${i.qty}`).join(", ");
+
+            card.innerHTML = `
+                <div class="order-header-row">
+                    <div>
+                        <div style="font-size:0.8rem;font-weight:600;">Order #${order.id}</div>
+                        <div class="order-meta-line">Placed: ${formatDateTime(order.createdAt)}</div>
+                    </div>
+                    <div class="status-pill ${stClass}">
+                        ${statusLabel}
+                    </div>
+                </div>
+                <div class="order-meta-line">Seller: ${sellerName} (ID ${order.sellerId})</div>
+                <div class="order-meta-line">Delivery partner: ${dpName}${order.deliveryPartnerId ? ` (ID ${order.deliveryPartnerId})` : ""}</div>
+                <div class="order-meta-line">Items: ${itemsText}</div>
+                <div class="order-meta-line">Total: ₹${order.totalAmount.toFixed(0)} + ₹${order.deliveryFee} delivery</div>
+            `;
+
+            const actions = document.createElement("div");
+            actions.className = "order-actions";
+
+            if (buyerCanCancel(order)) {
+                const cancelBtn = document.createElement("button");
+                cancelBtn.className = "btn btn-outline btn-sm";
+                cancelBtn.textContent = "Cancel order";
+                cancelBtn.addEventListener("click", () => cancelOrderByBuyer(order.id));
+                actions.appendChild(cancelBtn);
+            }
+
+            card.appendChild(actions);
+            list.appendChild(card);
+        });
+    }
+
+    function renderBuyerHistory() {
+        const list = qs("buyerHistoryList");
+        if (!list) return;
+        list.innerHTML = "";
+
+        const historyStatuses = ["delivered", "cancelled_by_buyer", "seller_cancelled", "rejected"];
+        const historyOrders = state.orders.filter(o => o.buyerId === state.buyerId && historyStatuses.includes(o.status));
+
+        if (historyOrders.length === 0) {
+            list.innerHTML = `<div style="font-size:0.75rem;color:var(--muted);">No past orders yet. Your delivered / cancelled orders will appear here.</div>`;
+            return;
+        }
+
+        historyOrders.forEach(order => {
+            const card = document.createElement("div");
+            card.className = "order-card";
+
+            const stClass = statusClass(order.status);
+            const statusLabel = formatStatus(order.status);
+            const sellerName = getSellerName(order.sellerId);
+            const dpName = order.deliveryPartnerId ? getDpName(order.deliveryPartnerId) : "-";
+            const itemsText = order.items.map(i => `${i.title} × ${i.qty}`).join(", ");
+            const when = order.deliveredAt || order.updatedAt || order.createdAt;
+
+            card.innerHTML = `
+                <div class="order-header-row">
+                    <div>
+                        <div style="font-size:0.8rem;font-weight:600;">Order #${order.id}</div>
+                        <div class="order-meta-line">Updated: ${formatDateTime(when)}</div>
+                    </div>
+                    <div class="status-pill ${stClass}">
+                        ${statusLabel}
+                    </div>
+                </div>
+                <div class="order-meta-line">Seller: ${sellerName} (ID ${order.sellerId})</div>
+                <div class="order-meta-line">Delivery partner: ${dpName}${order.deliveryPartnerId ? ` (ID ${order.deliveryPartnerId})` : ""}</div>
+                <div class="order-meta-line">Items: ${itemsText}</div>
+                <div class="order-meta-line">Total: ₹${order.totalAmount.toFixed(0)} + ₹${order.deliveryFee} delivery</div>
+                ${order.cancelledReason ? `<div class="order-meta-line">Reason: ${order.cancelledReason}</div>` : ""}
+            `;
+            list.appendChild(card);
+        });
+    }
+
+    function renderTabs() {
+        const shopSection = qs("buyerShopSection");
+        const ordersSection = qs("buyerOrdersSection");
+        const historySection = qs("buyerHistorySection");
+        const shopTab = qs("buyerTabShop");
+        const ordersTab = qs("buyerTabOrders");
+
+        // Reset visibility
+        shopSection.classList.add("hidden");
+        ordersSection.classList.add("hidden");
+        historySection.classList.add("hidden");
+        shopTab?.classList.remove("active");
+        ordersTab?.classList.remove("active");
+
+        if (state.currentTab === "shop") {
+            shopSection?.classList.remove("hidden");
+            shopTab?.classList.add("active");
+        } else if (state.currentTab === "orders") {
+            ordersSection?.classList.remove("hidden");
+            ordersTab?.classList.add("active");
+        } else if (state.currentTab === "history") {
+            historySection?.classList.remove("hidden");
+        }
+    }
+
+    function renderAll() {
+        renderProducts();
+        renderCart();
+        renderBuyerOrders();
+        renderBuyerHistory();
+        renderTabs();
+        
+        // Update existing customer tag
+        const buyerOrders = state.orders.filter(o => o.buyerId === state.buyerId);
+        const existingTag = qs("buyerExistingTag");
+        if (existingTag) {
+            if (buyerOrders.length > 0) {
+                existingTag.classList.remove("hidden");
+            } else {
+                existingTag.classList.add("hidden");
+            }
+        }
+        
+        // Update user label
+        const userLabel = qs("currentUserLabel");
+        if (userLabel) {
+            userLabel.textContent = `Buyer #${state.buyerId}`;
+        }
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    function initEvents() {
+        // Navigation
+        qs("buyerNavShop")?.addEventListener("click", () => {
+            state.currentTab = "shop";
+            renderAll();
+        });
+        
+        qs("buyerNavOrders")?.addEventListener("click", () => {
+            state.currentTab = "orders";
+            renderAll();
+        });
+        
+        qs("buyerNavHistory")?.addEventListener("click", () => {
+            state.currentTab = "history";
+            renderAll();
+        });
+        
+        qs("buyerTabShop")?.addEventListener("click", () => {
+            state.currentTab = "shop";
+            renderAll();
+        });
+        
+        qs("buyerTabOrders")?.addEventListener("click", () => {
+            state.currentTab = "orders";
+            renderAll();
+        });
+
+        // Search
+        const searchInput = qs("searchInput");
+        if (searchInput) {
+            searchInput.addEventListener("input", e => {
+                state.searchQuery = e.target.value;
+                renderProducts();
+            });
+        }
+
+        // Clear filters
+        qs("clearFiltersBtn")?.addEventListener("click", () => {
+            state.searchQuery = "";
+            state.activeCategory = "All";
+            if (searchInput) searchInput.value = "";
+            renderProducts();
+        });
+    }
+
+    // ---------- POLLING FOR UPDATES ----------
+    let lastUpdateTime = Date.now();
+    
+    function checkForUpdates() {
+        try {
+            // Check if products have been updated
+            const storedProducts = loadFromStorage(STORAGE_KEYS.PRODUCTS, DEFAULT_PRODUCTS);
+            const productsChanged = JSON.stringify(storedProducts) !== JSON.stringify(state.products);
+            
+            // Check if orders have been updated
+            const storedOrders = loadFromStorage(STORAGE_KEYS.ORDERS, []);
+            const ordersChanged = JSON.stringify(storedOrders) !== JSON.stringify(state.orders);
+            
+            // Check if cart has been updated (in case of multi-buyer scenario)
+            const allCarts = loadFromStorage(STORAGE_KEYS.CART, {});
+            const myCart = allCarts[state.buyerId] || [];
+            const cartChanged = JSON.stringify(myCart) !== JSON.stringify(state.cart);
+            
+            if (productsChanged || ordersChanged || cartChanged) {
+                console.log("Changes detected in localStorage, updating...");
+                
+                if (productsChanged) {
+                    state.products = storedProducts;
+                }
+                
+                if (ordersChanged) {
+                    state.orders = storedOrders;
+                }
+                
+                if (cartChanged) {
+                    state.cart = myCart;
+                }
+                
+                renderAll();
+            }
+            
+            lastUpdateTime = Date.now();
+        } catch (error) {
+            console.error("Error checking for updates:", error);
+        }
+    }
+
+    // ---------- INITIALIZATION ----------
+    function init() {
+        initializeStorage();
+        initEvents();
+        renderAll();
+        
+        // Set up polling for localStorage updates
+        setInterval(checkForUpdates, 2000);
+        
+        // Also check when window gains focus
+        window.addEventListener('focus', checkForUpdates);
+        
+        // Listen for storage events from other tabs
+        window.addEventListener('storage', (event) => {
+            if (event.key === STORAGE_KEYS.PRODUCTS || 
+                event.key === STORAGE_KEYS.ORDERS || 
+                event.key === STORAGE_KEYS.CART) {
+                checkForUpdates();
+            }
+        });
+    }
+
+    // Start the application
+    document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
